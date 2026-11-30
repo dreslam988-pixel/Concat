@@ -506,7 +506,9 @@ object Tr {
     "events" to "الأحداث",
     "captions" to "الترجمة",
     "models" to "النماذج",
-    "speech" to "الصوت"
+    "speech" to "الصوت",
+    "built in" to "مدمج",
+    "Built in" to "مدمج"
     )
 
     private val patterns: List<Pair<Regex, String>> = listOf(
