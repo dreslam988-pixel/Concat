@@ -1089,6 +1089,9 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           $ErrorActionPreference = "Stop"
+          # The plain smoke test above leaves its Untitled project behind;
+          # the export here makes a project of the same name and fails on it.
+          Remove-Item -Recurse -Force "$env:USERPROFILE\Desktop\Concat" -ErrorAction SilentlyContinue
           Write-Host "downloading SDE"
           & "$env:ProgramFiles\Git\bin\bash.exe" scripts/ci/fetch.sh sde-win sde.tar.xz
           if ($LASTEXITCODE -ne 0) { throw "the SDE download failed" }
