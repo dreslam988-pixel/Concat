@@ -129,7 +129,7 @@ class ExportManager(private val context: Context, private val api: ConcatApi, pr
         }
     }
 
-    /** Copies the file into Movies/Concat, where the gallery finds it. */
+    /** Copies the file into Movies/Mashhad, where the gallery finds it. */
     private fun publish(file: File, title: String): Uri {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
@@ -137,13 +137,13 @@ class ExportManager(private val context: Context, private val api: ConcatApi, pr
             put(MediaStore.Video.Media.TITLE, title)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/Concat")
+                put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/Mashhad")
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             } else {
                 // Before scoped storage the row names its file, which needs
                 // WRITE_EXTERNAL_STORAGE (declared up to API 28).
                 @Suppress("DEPRECATION")
-                val movies = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Concat").apply { mkdirs() }
+                val movies = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Mashhad").apply { mkdirs() }
                 @Suppress("DEPRECATION")
                 put(MediaStore.Video.Media.DATA, File(movies, file.name).absolutePath)
             }

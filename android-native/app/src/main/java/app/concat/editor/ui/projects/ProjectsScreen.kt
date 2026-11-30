@@ -37,7 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import app.concat.editor.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -255,6 +255,7 @@ fun ProjectsScreen(
                     Text("Concat", style = ConcatType.display, color = ConcatColors.fg, modifier = Modifier.weight(1f))
                     IconAction(ConcatIcons.Settings, "Settings", onSettings)
                 }
+                Text("فكرة إسلام البربري", style = ConcatType.caption, color = ConcatColors.fgDim)
                 if (ui.fake) {
                     Text("In-memory engine: built without the native library", style = ConcatType.caption, color = ConcatColors.fgDim)
                 }
@@ -490,7 +491,7 @@ private fun openedLabel(openedAt: Long): String {
 @Composable
 private fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, Aspect) -> Unit) {
     // A name of its own by default: a second "Untitled" would be refused as a folder that exists.
-    var name by remember { mutableStateOf("Project " + SimpleDateFormat("MMM d HH.mm", Locale.getDefault()).format(Date())) }
+    var name by remember { mutableStateOf("مشروع " + SimpleDateFormat("d MMM HH.mm", Locale.getDefault()).format(Date())) }
     var aspect by remember { mutableStateOf(Aspect.Portrait) }
     AlertDialog(
         onDismissRequest = onDismiss,

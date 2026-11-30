@@ -9,7 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,6 +59,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             ConcatTheme {
                 var open by rememberSaveable { mutableStateOf(opening) }
                 var tool by rememberSaveable { mutableStateOf(openingTool) }
@@ -80,6 +84,7 @@ class MainActivity : ComponentActivity() {
                         tool = null
                     }, startTool = tool)
                 }
+            }
             }
         }
     }

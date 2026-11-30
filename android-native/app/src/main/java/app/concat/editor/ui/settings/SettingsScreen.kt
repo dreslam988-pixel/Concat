@@ -27,7 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import app.concat.editor.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -119,6 +119,10 @@ fun SettingsScreen(onBack: () -> Unit, model: SettingsViewModel = viewModel()) {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     About("App", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                    About("الفكرة", "إسلام البربري")
+                    About("الأصل", "مبني على Concat بواسطة Jareer Abdullah")
+                    About("الترخيص", "AGPL-3.0 (برنامج حر مفتوح المصدر)")
+                    About("الكود", "github.com/dreslam988-pixel/Concat")
                     About("Engine", version?.concat ?: "...")
                     About("API", version?.apiVersion ?: "...")
                     About("Runs on", if (model.fake) "In-memory stand-in" else "Native engine")
@@ -166,7 +170,7 @@ private fun Heading(text: String) =
 @Composable
 private fun About(label: String, value: String) {
     Row {
-        Text(label, color = Palette.muted, fontSize = 13.sp, modifier = Modifier.width(88.dp))
+        Text(label, color = Palette.muted, fontSize = 13.sp, modifier = Modifier.width(96.dp))
         Text(value, color = Palette.text, fontSize = 13.sp)
     }
 }

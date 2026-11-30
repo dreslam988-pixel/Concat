@@ -37,7 +37,7 @@ class ConcatApplication : Application() {
      * storage, which the phone's file manager shows, as the Slint app made
      * them; the private files folder on a phone without one.
      */
-    val projectsDir: File get() = File(getExternalFilesDir(null) ?: filesDir, "Concat").apply { mkdirs() }
+    val projectsDir: File get() = File(getExternalFilesDir(null) ?: filesDir, "Mashhad").apply { mkdirs() }
 
     /** Where picked files are copied: the engine reads paths, not content URIs. */
     val mediaDir: File get() = File(filesDir, "media").apply { mkdirs() }

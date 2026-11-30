@@ -172,6 +172,7 @@ fun Timeline(
     modifier: Modifier = Modifier,
     cover: ImageBitmap? = null,
 ) {
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
     var pxPerSecond by remember { mutableFloatStateOf(0f) }
     var drag by remember { mutableStateOf<DragPreview?>(null) }
     var fling by remember { mutableStateOf<Job?>(null) }
@@ -522,6 +523,7 @@ fun Timeline(
         val radius = (5 + 2.5f * knob.value).dp.toPx()
         drawCircle(head, radius, Offset(centre, knobY))
         drawCircle(ConcatColors.page, radius * 0.35f, Offset(centre, knobY))
+    }
     }
 }
 
