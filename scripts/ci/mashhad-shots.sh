@@ -17,10 +17,14 @@ PY
   if read -r wx wy < "$out/wait.txt" && [ -n "${wx:-}" ]; then adb shell input tap "$wx" "$wy"; sleep 2; fi
 }
 adb shell am force-stop "$pkg"
+# fresh state: no leftover smoke-test projects on the home screen
+adb shell pm clear "$pkg" >/dev/null 2>&1
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 15
 dismiss_anr
 sleep 2
+dismiss_anr
+sleep 1
 adb exec-out screencap -p > "$out/home.png"
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)
 W=${size%x*}; H=${size#*x}
@@ -30,6 +34,8 @@ dismiss_anr
 adb exec-out screencap -p > "$out/settings-top.png"
 adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*20/100)) 400
 sleep 2
+dismiss_anr
+sleep 1
 adb exec-out screencap -p > "$out/settings-about.png"
 adb shell am start -n "$pkg/app.concat.editor.MainActivity" >/dev/null 2>&1
 ls -l "$out"
