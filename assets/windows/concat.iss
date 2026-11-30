@@ -37,7 +37,8 @@ AppName=مشهد
 AppVersion={#Version}
 AppVerName=مشهد {#Version}
 AppPublisher=Eslam Elbarbary (based on Concat, AGPL-3.0)
-AppPublisherURL=https://github.com/jub0t/Concat
+AppCopyright=فكرة إسلام البربري
+AppPublisherURL=https://github.com/dreslam988-pixel/Concat
 AppSupportURL=https://github.com/jub0t/Concat/issues
 AppUpdatesURL=https://github.com/jub0t/Concat/releases
 DefaultDirName={autopf}\Mashhad
@@ -122,6 +123,11 @@ Filename: "{app}\concat.exe"; Description: "{cm:LaunchProgram,مشهد}"; Flags:
 ; In English for every language: the vendored translations stay verbatim.
 RemoveLocalData=Remove Mashhad's downloaded models, caches and logs as well?%n%n%1%n%nYour settings are kept.
 RemoveLocalDataFailed=Could not remove all of Mashhad's local data:%n%n%1%n%nSome files may be in use. You can delete this folder manually.
+
+[Messages]
+; The welcome page carries the credit in Arabic and in English.
+arabic.WelcomeLabel2=سيثبّت هذا [name/ver] على جهازك.%n%nفكرة إسلام البربري%nمبني على Concat بواسطة Jareer Abdullah، رخصة AGPL-3.0%n%nيُنصح بإغلاق كل التطبيقات الأخرى قبل المتابعة.
+english.WelcomeLabel2=This will install [name/ver] on your computer.%n%nAn Eslam Elbarbary idea.%nBuilt on Concat by Jareer Abdullah, AGPL-3.0%n%nIt is recommended that you close all other applications before continuing.
 
 [Code]
 // The models, caches and logs live in %LOCALAPPDATA%\app.concat.editor
