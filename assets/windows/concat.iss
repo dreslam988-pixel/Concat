@@ -1,4 +1,4 @@
-; Concat's Windows installer.
+﻿; Concat's Windows installer.
 ;
 ; Built by build-app.yml with Inno Setup from the staged folder the .msi
 ; is also made of, so the two ship the same files; this is the one a
@@ -33,22 +33,22 @@
 ; One id for the life of the product, so an install over an older one is
 ; an upgrade and not a second copy.
 AppId={{7B1E5C3A-3B9E-4F0B-9C6D-2F1D0C0A0C47}
-AppName=Concat
+AppName=مشهد
 AppVersion={#Version}
-AppVerName=Concat {#Version}
-AppPublisher=Concat contributors
+AppVerName=مشهد {#Version}
+AppPublisher=Eslam Elbarbary (based on Concat, AGPL-3.0)
 AppPublisherURL=https://github.com/jub0t/Concat
 AppSupportURL=https://github.com/jub0t/Concat/issues
 AppUpdatesURL=https://github.com/jub0t/Concat/releases
-DefaultDirName={autopf}\Concat
-DefaultGroupName=Concat
+DefaultDirName={autopf}\Mashhad
+DefaultGroupName=مشهد
 DisableProgramGroupPage=yes
 LicenseFile=..\..\LICENSE
 OutputDir={#Out}
 OutputBaseFilename=Concat-{#Version}-windows-{#Suffix}-setup
 SetupIconFile=..\icons\concat.ico
 UninstallDisplayIcon={app}\concat.ico
-UninstallDisplayName=Concat
+UninstallDisplayName=مشهد
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -109,19 +109,19 @@ Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs crea
 Source: "..\icons\concat.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Concat"; Filename: "{app}\concat.exe"; IconFilename: "{app}\concat.ico"
+Name: "{autoprograms}\مشهد"; Filename: "{app}\concat.exe"; IconFilename: "{app}\concat.ico"
 ; The way in when a graphics driver draws the window as coloured squares:
 ; it turns off Settings > General > Draw on the GPU, which that window hides.
-Name: "{autoprograms}\Concat (safe graphics)"; Filename: "{app}\concat.exe"; Parameters: "--software"; IconFilename: "{app}\concat.ico"
-Name: "{autodesktop}\Concat"; Filename: "{app}\concat.exe"; IconFilename: "{app}\concat.ico"; Tasks: desktopicon
+Name: "{autoprograms}\مشهد (safe graphics)"; Filename: "{app}\concat.exe"; Parameters: "--software"; IconFilename: "{app}\concat.ico"
+Name: "{autodesktop}\مشهد"; Filename: "{app}\concat.exe"; IconFilename: "{app}\concat.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\concat.exe"; Description: "{cm:LaunchProgram,Concat}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\concat.exe"; Description: "{cm:LaunchProgram,مشهد}"; Flags: nowait postinstall skipifsilent
 
 [CustomMessages]
 ; In English for every language: the vendored translations stay verbatim.
-RemoveLocalData=Remove Concat's downloaded models, caches and logs as well?%n%n%1%n%nYour settings are kept.
-RemoveLocalDataFailed=Could not remove all of Concat's local data:%n%n%1%n%nSome files may be in use. You can delete this folder manually.
+RemoveLocalData=Remove Mashhad's downloaded models, caches and logs as well?%n%n%1%n%nYour settings are kept.
+RemoveLocalDataFailed=Could not remove all of Mashhad's local data:%n%n%1%n%nSome files may be in use. You can delete this folder manually.
 
 [Code]
 // The models, caches and logs live in %LOCALAPPDATA%\app.concat.editor
