@@ -195,12 +195,20 @@ Expect-Ok "concat.exe --version" $exe @("--version") $bare 60
 Say "concat.exe --smoke, with only Windows on the path"
 Expect-Ok "concat.exe --smoke" $exe @("--smoke") $bare 180
 
+# The export makes a project of the clip's fixture; a later run finds the
+# project already there and refuses to make it again. Clear it before each
+# export so every run starts empty.
+function Clear-SmokeProject {
+  Remove-Item -Recurse -Force (Join-Path $env:USERPROFILE "Desktop\Concat") -ErrorAction SilentlyContinue
+}
+
 # ── 3b. --smoke-export ─────────────────────────────────────────────────
 # A project of a two-second clip from the media fixtures, exported through
 # the Export sheet's own messages; exit 0 once the file is written. A
 # launch alone never reaches an export (#747).
 Say "concat.exe --smoke-export, with only Windows on the path"
 $clip = (Resolve-Path (Join-Path $PSScriptRoot "..\..\src\crates\concat-media\fixtures\picture-starts-late.mov")).Path
+Clear-SmokeProject
 $exportStarted = Get-Date
 $exportFailed = $null
 try {
@@ -242,6 +250,7 @@ function Probe-Export($what, [hashtable]$extra, [switch]$mustLast) {
   $info.Environment["PATH"] = $bare
   foreach ($name in $extra.Keys) { $info.Environment[$name] = $extra[$name] }
   $started = Get-Date
+  Clear-SmokeProject
   $process = [System.Diagnostics.Process]::Start($info)
   $null = $process.StandardOutput.ReadToEndAsync()
   $null = $process.StandardError.ReadToEndAsync()
