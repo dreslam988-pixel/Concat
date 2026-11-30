@@ -76,6 +76,11 @@ on:
       - "docs/**"
       - "scripts/readme/**"
   workflow_dispatch:
+    inputs:
+      sign_now:
+        description: yes to sign the APK with the repository key
+        type: string
+        default: 'no'
 
 # Keyed by the calling workflow too, so a call from a release never shares
 # a group with a pull request's run. A pull request's run is superseded by
@@ -243,7 +248,7 @@ jobs:
       # the keystore's, which is what a key made with the keystore has).
       # A prompt on a runner is a step that waits for its timeout.
       - name: Sign with the repository's key
-        if: inputs.sign && matrix.ship
+        if: (inputs.sign || inputs.sign_now == 'yes') && matrix.ship
         timeout-minutes: 10
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
@@ -437,6 +442,7 @@ jobs:
           script: |
             scripts/ci/smoke-android.sh --out smoke-android --wait 60 apk/Concat-*.apk
             scripts/ci/smoke-android.sh --out smoke-android/export --no-install --export src/crates/concat-media/fixtures/picture-starts-late.mov apk/Concat-*.apk
+            scripts/ci/mashhad-shots.sh smoke-android/shots
 
       # The log, the screenshot and the rest, pass or fail.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
