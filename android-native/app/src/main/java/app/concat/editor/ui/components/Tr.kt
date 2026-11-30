@@ -163,7 +163,7 @@ object Tr {
     "Select a clip first." to "اختر مقطعًا أولًا.",
     "Select a clip to adjust what is on it." to "اختر مقطعًا لتضبط ما عليه.",
     "Select a clip to apply one." to "اختر مقطعًا لتطبيقه.",
-    "Serves" to "يخدم",
+    "Serves" to "يشمل",
     "Settings" to "الإعدادات",
     "Share the log" to "مشاركة السجل",
     "Share" to "مشاركة",
@@ -493,7 +493,20 @@ object Tr {
     "Water" to "الماء",
     "Wear" to "البلى",
     "Whites" to "البيض",
-    "Zoom Punch" to "ضربة التقريب"
+    "Zoom Punch" to "ضربة التقريب",
+    // Model descriptions coming from the engine, shown in settings.
+    "Fastest draft. Rough on names and punctuation." to "سريع جدًا، جودة أولية.",
+    "Fastest draft, any language." to "سريع جدًا، جودة أولية، لأي لغة.",
+    "The sweet spot: solid captions at ~10x realtime." to "توازن كويس: ترجمة جيدة بسرعة عالية.",
+    "Solid captions, any language." to "توازن كويس، لأي لغة.",
+    "Noticeably better wording; a few times slower." to "أعلى جودة، أبطأ.",
+    "Best quality offered, any language." to "أعلى جودة، أبطأ، لأي لغة.",
+    "Your phone's own voice: instant, in its language, with nothing to download." to "صوت هاتفك: فوري وبلغته، بدون أي تنزيل.",
+    "54 voices in eight languages: English, Spanish, French, Hindi, Italian, Japanese, Chinese and Portuguese. Quick, and light on the machine." to "54 صوتًا في ثماني لغات، سريع وخفيف على الجهاز.",
+    "events" to "الأحداث",
+    "captions" to "الترجمة",
+    "models" to "النماذج",
+    "speech" to "الصوت"
     )
 
     private val patterns: List<Pair<Regex, String>> = listOf(

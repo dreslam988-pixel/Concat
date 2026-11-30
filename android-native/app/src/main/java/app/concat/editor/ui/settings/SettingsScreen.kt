@@ -126,7 +126,7 @@ fun SettingsScreen(onBack: () -> Unit, model: SettingsViewModel = viewModel()) {
                     About("Engine", version?.concat ?: "...")
                     About("API", version?.apiVersion ?: "...")
                     About("Runs on", if (model.fake) "In-memory stand-in" else "Native engine")
-                    if (!version?.capabilities.isNullOrEmpty()) About("Serves", version?.capabilities.orEmpty().joinToString(", "))
+                    if (!version?.capabilities.isNullOrEmpty()) About("Serves", version?.capabilities.orEmpty().joinToString("، ") { app.concat.editor.ui.components.Tr.tr(it) })
                 }
             }
             item {
