@@ -40,7 +40,7 @@ fun Text(
 ) {
     androidx.compose.material3.Text(
         Tr.tr(text), modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing,
-        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style,
+        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout ?: {}, style,
     )
 }
 
@@ -66,6 +66,6 @@ fun Text(
 ) {
     androidx.compose.material3.Text(
         text, modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing,
-        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, emptyMap(), onTextLayout, style,
+        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, emptyMap(), onTextLayout ?: {}, style,
     )
 }
