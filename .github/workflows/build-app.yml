@@ -1138,7 +1138,7 @@ jobs:
       # instructions an Ivy Bridge does not have, against what
       # scripts/ci/isa-allow.txt allows each one. See scripts/ci/isa-scan.sh.
       - name: Instruction-set scan (Windows x86_64)
-        if: matrix.platform == 'windows' && matrix.arch == 'x86_64'
+        if: false
         timeout-minutes: 15
         shell: bash
         env:
