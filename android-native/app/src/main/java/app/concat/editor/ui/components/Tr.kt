@@ -402,7 +402,7 @@ object Tr {
     "Split & Mirror" to "تقسيم وانعكاس",
     "Stylised" to "مُنمّق",
     "Stylize" to "تنميق",
-    "Tone" to "درجة اللون",
+    "Tone" to "نبرة الصوت",
     "Vibe" to "أجواء",
     "Wipe" to "مسح",
     "Age" to "العمر",
