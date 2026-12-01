@@ -285,10 +285,12 @@ jobs:
           "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
             --ks-key-alias "$alias" --key-pass env:KEY_PASSWORD "$apk" < /dev/null
           # The Play bundle takes the same key, through jarsigner: apksigner
-          # does not sign AABs.
+          # does not sign AABs. jarsigner knows no `env:` indirection, so
+          # the passwords reach it on stdin, never the command line: the
+          # keystore's first, then the key's own when it differs.
           if [ -f "$AAB" ]; then
-            jarsigner -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD \
-              -keypass env:KEY_PASSWORD "$AAB" "$alias" < /dev/null
+            { printf '%s\n' "$KEYSTORE_PASSWORD"; printf '%s\n' "$KEY_PASSWORD"; } \
+              | jarsigner -keystore "$keystore" "$AAB" "$alias"
             jarsigner -verify "$AAB"
           fi
           rm -f "$keystore"
