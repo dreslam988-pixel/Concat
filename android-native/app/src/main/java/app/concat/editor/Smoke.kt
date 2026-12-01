@@ -24,6 +24,39 @@ object Smoke {
     private const val TAG = "concat"
     private var ran = false
 
+    /**
+     * The update check's second half: the previous release's export smoke
+     * saved a project named "smoke"; after this build was installed over
+     * it, the project must still be on disk, in the recents, and openable.
+     * Driven with `--es update verify` on the signed run's emulator.
+     */
+    fun verifyUpdate(app: ConcatApplication) {
+        if (!BuildConfig.SMOKE) return
+        app.scope.launch {
+            try {
+                val folder = File(app.projectsDir, "smoke").isDirectory
+                val info = app.api.listProjects().firstOrNull { it.name == "smoke" }
+                var opened = false
+                if (info != null) {
+                    try {
+                        app.api.open(info.path)
+                        opened = true
+                    } catch (error: Exception) {
+                        Log.e(TAG, "smoke: update check could not open the project: ${error.message}")
+                    }
+                }
+                Log.i(TAG, "smoke: update check folder=$folder listed=${info != null} opened=$opened")
+                if (folder && info != null && opened) {
+                    Log.i(TAG, "smoke: update check passed: the project survived the update")
+                } else {
+                    Log.e(TAG, "smoke: update check FAILED: folder=$folder listed=${info != null} opened=$opened")
+                }
+            } catch (error: Exception) {
+                Log.e(TAG, "smoke: update check failed: ${error.message}", error)
+            }
+        }
+    }
+
     /** Once a process, from the activity's first start. */
     fun run(app: ConcatApplication) {
         if (!BuildConfig.SMOKE || ran) return

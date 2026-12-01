@@ -45,7 +45,9 @@ class MainActivity : ComponentActivity() {
             setContent { ConcatTheme { EngineFailedScreen(failure) } }
             return
         }
-        if (opening == null) Smoke.run(concat)
+        val updateCheck = intent.getStringExtra("update")
+        if (updateCheck == "verify") Smoke.verifyUpdate(concat)
+        else if (opening == null) Smoke.run(concat)
         // The screen stays on while the engine runs a job (#695).
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
