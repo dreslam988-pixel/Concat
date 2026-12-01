@@ -398,6 +398,7 @@ jobs:
           sparse-checkout: |
             scripts/ci
             src/crates/concat-media/fixtures
+            src/crates/concat-speech/voices
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         timeout-minutes: 10
         with:
@@ -449,7 +450,7 @@ jobs:
             scripts/ci/smoke-android.sh --out smoke-android/export --no-install --export smoke-clip.mov apk/Concat-*.apk
             mkdir -p smoke-android/matrix
             adb pull /sdcard/Android/media/com.eslamelbarbary.mashhad/smoke-out smoke-android/matrix || true
-            cp smoke-clip.mov smoke-android/matrix/ || true
+            cp smoke-clip.mov smoke-clip.mov.clean.wav smoke-android/matrix/ || true
             scripts/ci/mashhad-editor-shots.sh smoke-android/editor
             scripts/ci/mashhad-shots.sh smoke-android/shots
 
