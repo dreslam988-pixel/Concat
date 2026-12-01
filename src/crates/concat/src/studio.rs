@@ -265,10 +265,10 @@ const WAVE_STEPS: f32 = 30.0;
 
 /// The export dialog's ladders, matching its rows.
 /// The export sheet's resolution ladder, as the short side of the frame:
-/// 4K, QHD, 1080p, 720p. The long side follows the project's own aspect,
+/// 4K, QHD, 1080p, 720p, then 540p, 480p, 360p, 240p for small files. The long side follows the project's own aspect,
 /// so a 9:16 edit exports as 1080 x 1920 and a 21:9 one as 2520 x 1080 -
 /// the picker chooses how fine, never which way round.
-pub const EXPORT_SHORT_SIDES: [u32; 4] = [2160, 1440, 1080, 720];
+pub const EXPORT_SHORT_SIDES: [u32; 8] = [2160, 1440, 1080, 720, 540, 480, 360, 240];
 /// Narrower than this, in logical pixels, and the workspace shows the
 /// compact dock: a phone, a tablet held upright, a desktop window squeezed
 /// to a corner. Four panes across less than this is four slivers.

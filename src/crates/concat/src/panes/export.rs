@@ -48,6 +48,8 @@ pub enum ExportMsg {
     /// The sheet is dismissed.
     Close,
     NameEdited(String),
+    /// A rung of the resolution ladder, 4K down to 240p.
+    ResolutionChanged(i32),
     RateChanged(i32),
     CodecChanged(i32),
     TenBitChanged(bool),
@@ -149,6 +151,9 @@ impl ExportPane {
             }
             ExportMsg::Close => self.open = false,
             ExportMsg::NameEdited(name) => self.name = name,
+            ExportMsg::ResolutionChanged(index) => {
+                self.resolution = (index.max(0) as usize).min(Self::ladder(studio).len() - 1);
+            }
             ExportMsg::RateChanged(index) => {
                 self.rate = (index.max(0) as usize).min(Self::rates(studio).len() - 1);
             }
