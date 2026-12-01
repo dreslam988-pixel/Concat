@@ -430,7 +430,7 @@ jobs:
           path: apk
 
       - name: ffmpeg for the test clip
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       # The emulator needs KVM, which the runner has but only root may
@@ -614,7 +614,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: ffmpeg for the test clip
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install the previous release, save its project, install this build over it
         timeout-minutes: 30
