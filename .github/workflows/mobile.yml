@@ -108,6 +108,7 @@ jobs:
     # key on a release.
     env:
       APK: android-native/app/build/outputs/apk/release/app-release.apk
+      AAB: android-native/app/build/outputs/bundle/release/app-release.aab
     # arm64 is the APK that ships. x86_64 is the same source built for CI's
     # emulators, which run x86_64 and could not start the arm64 one: the
     # launch check below installs it, and it never leaves the run.
@@ -231,8 +232,12 @@ jobs:
             android-native/build-rust.sh release ${{ matrix.target }}
             cd android-native
             ./gradlew --no-daemon assembleRelease -Pabis=${{ matrix.android_abi }} ${{ !matrix.ship && '-Psmoke=true' || '' }}
+            if [ "${{ matrix.ship }}" = "true" ]; then
+              ./gradlew --no-daemon bundleRelease -Pabis=${{ matrix.android_abi }}
+            fi
           } 2>&1 | tee src/build.log
           ls -l "$APK"
+          if [ "${{ matrix.ship }}" = "true" ]; then ls -l "$AAB"; fi
 
       # A release's APK is signed over again with the repository's key, so
       # it installs over the build before it. Only a release asks (`sign`);
@@ -279,6 +284,13 @@ jobs:
           apk=$APK
           "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
             --ks-key-alias "$alias" --key-pass env:KEY_PASSWORD "$apk" < /dev/null
+          # The Play bundle takes the same key, through jarsigner: apksigner
+          # does not sign AABs.
+          if [ -f "$AAB" ]; then
+            jarsigner -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD \
+              -keypass env:KEY_PASSWORD "$AAB" "$alias" < /dev/null
+            jarsigner -verify "$AAB"
+          fi
           rm -f "$keystore"
           "$tools/apksigner" verify --print-certs "$apk"
 
@@ -355,6 +367,11 @@ jobs:
           set -euo pipefail
           mkdir stage
           cp "$APK" "stage/Concat-$VERSION-android-${{ matrix.abi }}.apk"
+          if [ "${{ matrix.ship }}" = "true" ]; then
+            cp "$AAB" "stage/Concat-$VERSION-android-arm64.aab"
+            # The whole source at the built commit, as the deliveries carry.
+            git archive --format=zip -o "stage/Concat-$VERSION-source.zip" HEAD
+          fi
           ls -l stage
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
