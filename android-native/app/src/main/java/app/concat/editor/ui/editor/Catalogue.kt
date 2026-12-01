@@ -186,7 +186,7 @@ private fun CataloguePanelBody(
     }
     val categories = offered.map { it.category }.distinct().sorted()
     // The sheet's own content scrolls inside what the timeline leaves it.
-    val room = (maxHeight - 190.dp).coerceAtLeast(140.dp)
+    val room = (maxHeight - 210.dp).coerceAtLeast(100.dp)
 
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
@@ -225,7 +225,9 @@ private fun CataloguePanelBody(
             }
             if (shelf != Shelf.Transitions && clip == null) SectionLabel("Select a clip to apply one.")
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(92.dp),
+                // 76dp cells: four columns on a phone, so a tile (and the
+                // name in it) is small enough that the first row shows whole.
+                columns = GridCells.Adaptive(76.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(max = room),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
