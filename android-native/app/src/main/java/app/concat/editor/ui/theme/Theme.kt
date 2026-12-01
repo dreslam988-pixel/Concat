@@ -144,6 +144,7 @@ object Dimens {
     val emptyLane = 20.dp
     val ruler = 28.dp
     const val PREVIEW_SHARE = 0.42f
+    const val PREVIEW_SHARE_SHEET = 0.36f
 }
 
 /** 200-250ms standard easing; springs for the playhead knob. */

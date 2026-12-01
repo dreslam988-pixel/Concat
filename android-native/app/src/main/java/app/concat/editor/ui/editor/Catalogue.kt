@@ -192,7 +192,7 @@ private fun CataloguePanelBody(
     Column(
         modifier.fillMaxWidth().heightIn(max = maxHeight)
             .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-            .background(Palette.raised).padding(horizontal = 16.dp, vertical = 10.dp),
+            .background(Palette.raised).padding(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -208,7 +208,7 @@ private fun CataloguePanelBody(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 singleLine = true,
                 leadingIcon = { Icon(ConcatIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
                 placeholder = { Text(app.concat.editor.ui.components.Tr.tr("Search") + " " + app.concat.editor.ui.components.Tr.tr(shelf.title), color = Palette.muted) },

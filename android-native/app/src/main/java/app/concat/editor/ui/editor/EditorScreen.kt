@@ -249,7 +249,10 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     BoxWithConstraints(Modifier.fillMaxSize().background(ConcatColors.page).safeDrawingPadding()) {
         val total = maxHeight
         val imeVisible = WindowInsets.isImeVisible
-        val previewHeight: Dp = if (fullscreen) total - Dimens.topBar - Dimens.transport else total * Dimens.PREVIEW_SHARE
+        // The catalogue sheet is the tallest panel; while it is open the
+        // preview gives it a little room so its first row of effects shows.
+        val share = if (catalogueShelf != null) Dimens.PREVIEW_SHARE_SHEET else Dimens.PREVIEW_SHARE
+        val previewHeight: Dp = if (fullscreen) total - Dimens.topBar - Dimens.transport else total * share
         Column(Modifier.fillMaxSize()) {
             TopBar(
                 name = view?.name ?: "",
