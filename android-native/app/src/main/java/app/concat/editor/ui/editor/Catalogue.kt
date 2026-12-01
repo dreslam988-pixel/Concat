@@ -185,11 +185,13 @@ private fun CataloguePanelBody(
         }
     }
     val categories = offered.map { it.category }.distinct().sorted()
-    // The sheet's own content scrolls inside what the timeline leaves it.
-    val room = (maxHeight - 210.dp).coerceAtLeast(100.dp)
 
+    // The panel wraps its content but never outgrows what the timeline
+    // leaves it; the grid or the chain below takes whatever is left after
+    // the chrome, so nothing is clipped by a guessed offset.
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+        modifier.fillMaxWidth().heightIn(max = maxHeight)
+            .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
             .background(Palette.raised).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -228,7 +230,7 @@ private fun CataloguePanelBody(
                 // 76dp cells: four columns on a phone, so a tile (and the
                 // name in it) is small enough that the first row shows whole.
                 columns = GridCells.Adaptive(76.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(max = room),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -245,7 +247,7 @@ private fun CataloguePanelBody(
                 }
             }
         } else {
-            AdjustChain(clip, kinds, catalogue, editor, room)
+            AdjustChain(clip, kinds, catalogue, editor, Modifier.weight(1f, fill = false))
         }
     }
 }
@@ -274,7 +276,7 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, onClick: () -> Unit)
 
 /** The selected clip's links of [kinds], newest first, each with its knobs. */
 @Composable
-private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueViewModel, editor: EditorViewModel, room: Dp) {
+private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueViewModel, editor: EditorViewModel, listModifier: Modifier) {
     if (clip == null) {
         SectionLabel("Select a clip to adjust what is on it.")
         return
@@ -296,7 +298,7 @@ private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueVi
         SectionLabel("Nothing applied yet: pick one under Browse.")
         return
     }
-    LazyColumn(Modifier.fillMaxWidth().heightIn(max = room), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(listModifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(links, key = { "${clip.id}/${it.first}/${it.second}/${it.third.id}" }) { (field, index, link) ->
             LinkCard(clip, field, index, link, catalogue.find(link.id), editor, removable = clip.kind != ClipKind.Transition)
         }
