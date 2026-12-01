@@ -251,19 +251,22 @@ private fun CataloguePanelBody(
 @Composable
 private fun PackageTile(pkg: PackageInfo, enabled: Boolean, onClick: () -> Unit) {
     val hue = (pkg.id.hashCode() and 0xff) * 360f / 256f
-    Column(
-        Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled, onClick = onClick).padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    // The name sits inside the tile: a grid row that a short panel clips
+    // still reads, where a name under the tile would be the first thing cut.
+    Box(
+        Modifier.padding(2.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp))
+            .background(Color.hsv(hue, 0.45f, if (enabled) 0.55f else 0.3f))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
+        Text(app.concat.editor.ui.components.Tr.tr(pkg.name).take(2), color = Color.White.copy(alpha = 0.85f), fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Box(
-            Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp))
-                .background(Color.hsv(hue, 0.45f, if (enabled) 0.55f else 0.3f)),
-            contentAlignment = Alignment.Center,
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .background(Color.Black.copy(alpha = 0.45f))
+                .padding(horizontal = 6.dp, vertical = 3.dp),
         ) {
-            Text(pkg.name.take(2), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(pkg.name, color = Color.White, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
-        Spacer(Modifier.height(4.dp))
-        Text(pkg.name, color = Palette.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 

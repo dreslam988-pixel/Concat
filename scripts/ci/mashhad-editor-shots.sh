@@ -46,7 +46,7 @@ for tool in noise effects adjust sound export; do
   case "$tool" in
     sound)
       # the sheet's grid scrolls: show the row below, effect names and all
-      adb shell input swipe $((W*50/100)) $((H*80/100)) $((W*50/100)) $((H*62/100)) 400
+      adb shell input swipe $((W*50/100)) $((H*88/100)) $((W*50/100)) $((H*72/100)) 500
       sleep 2
       adb exec-out screencap -p > "$out/editor-sound-scrolled.png"
       ;;
@@ -70,7 +70,7 @@ dismiss_anr
 dismiss_anr
 sleep 2
 adb exec-out screencap -p > "$out/editor-sound-search.png"
-adb shell input swipe $((W*50/100)) $((H*80/100)) $((W*50/100)) $((H*62/100)) 400
+adb shell input swipe $((W*50/100)) $((H*88/100)) $((W*50/100)) $((H*72/100)) 500
 sleep 2
 adb exec-out screencap -p > "$out/editor-sound-search-scrolled.png"
 adb logcat -d 2>/dev/null | grep -E ' concat +: .*smoke: catalogue search' | tail -3 || true
