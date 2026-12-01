@@ -450,6 +450,7 @@ jobs:
             mkdir -p smoke-android/matrix
             adb pull /sdcard/Android/media/com.eslamelbarbary.mashhad/smoke-out smoke-android/matrix || true
             cp smoke-clip.mov smoke-android/matrix/ || true
+            scripts/ci/mashhad-editor-shots.sh smoke-android/editor
             scripts/ci/mashhad-shots.sh smoke-android/shots
 
       # The log, the screenshot and the rest, pass or fail.

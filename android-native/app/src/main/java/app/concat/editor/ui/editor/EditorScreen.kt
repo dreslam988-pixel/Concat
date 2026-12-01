@@ -168,6 +168,19 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     var renaming by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
     var inlineEdit by remember { mutableStateOf<String?>(null) }
+    // For a run driven over adb (--es tool noise|effects|export): select the
+    // first clip and open that panel once the project has loaded.
+    val clipCount = ui.view?.clips?.size ?: 0
+    LaunchedEffect(clipCount, startTool) {
+        if (clipCount > 0 && startTool in setOf("noise", "effects", "export")) {
+            ui.view?.clips?.firstOrNull { it.kind != ClipKind.Transition }?.let { model.select(it.id) }
+            when (startTool) {
+                "noise" -> panel = Panel.Noise
+                "effects" -> catalogueShelf = Shelf.Effects
+                "export" -> exporting = true
+            }
+        }
+    }
 
     // Pause when the app is covered; save when it is no longer seen.
     val lifecycle = LocalLifecycleOwner.current.lifecycle

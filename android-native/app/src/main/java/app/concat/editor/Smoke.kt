@@ -67,6 +67,7 @@ object Smoke {
                     Triple("fx-studio-voice", p("360p"), fx("concat.studio-voice")),
                     Triple("fx-none", p("360p"), emptyList()),
                 )
+                Log.i(TAG, "smoke: project $path")
                 var failed = false
                 for ((name, preset, chain) in runs) {
                     app.api.apply(path, Commands.setChain(clipId, "filters", chain))
