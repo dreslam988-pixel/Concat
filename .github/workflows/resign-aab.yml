@@ -1,0 +1,60 @@
+name: Re-sign the bundle (standalone)
+
+# A signed run whose AAB went out carrying Gradle's debug key beside the
+# repository's (mobile.yml now strips it before signing; this fixes a run
+# that predates that fix) without a build cycle: it takes the run's
+# Concat-android-arm64 artifact, strips the jar signatures off the AAB,
+# signs it with the repository's key, and uploads the pair again.
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: 'Run id of the "Build for phones" run whose Concat-android-arm64 artifact holds the AAB'
+        required: true
+
+jobs:
+  resign-aab:
+    name: Strip and re-sign the AAB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        timeout-minutes: 10
+        with:
+          name: Concat-android-arm64
+          path: stage
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.source_run_id }}
+      - name: Re-sign the AAB with the repository's key
+        timeout-minutes: 10
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::ANDROID_KEYSTORE is not set; the bundle cannot be signed"
+            exit 1
+          fi
+          aab=$(ls stage/*.aab)
+          keystore=$RUNNER_TEMP/release.keystore
+          echo "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          alias=$KEY_ALIAS
+          if [ -z "$alias" ]; then
+            alias=$(keytool -list -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD 2>/dev/null \
+              | awk -F, '/PrivateKeyEntry/ { print $1; exit }')
+          fi
+          zip -q -d "$aab" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' \
+            'META-INF/*.EC' 'META-INF/MANIFEST.MF'
+          { printf '%s\n' "$KEYSTORE_PASSWORD"; printf '%s\n' "$KEY_PASSWORD"; } \
+            | jarsigner -keystore "$keystore" "$aab" "$alias"
+          jarsigner -verify "$aab"
+          rm -f "$keystore"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        timeout-minutes: 10
+        with:
+          name: Concat-android-arm64-resigned
+          path: stage/
+          if-no-files-found: error
