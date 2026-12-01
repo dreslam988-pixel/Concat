@@ -5,16 +5,20 @@ kind = "audio"
 category = "Clean"
 order = 41
 intensity = "strength"
-description = "Takes the hum and hiss out from under the voice."
+description = "Takes the hum and hiss out from under the voice, and leaves the voice where it is."
 
 [[param]]
 key = "strength"
 label = "Strength"
 min = 0
 max = 100
-default = 50
+default = 35
 step = 1
 unit = "%"
 
 [ffmpeg]
-chain = "afftdn=nf={fixed(0 - 20 - strength / 100 * 30, 1)}:nr={fixed(6 + strength / 100 * 30, 1)}"
+let = [
+  "nf = 0 - 20 - (strength / 100) * 18",
+  "nr = 0.01 + (strength / 100) * 24",
+]
+chain = "afftdn=nf={fixed(nf, 1)}:nr={fixed(nr, 2)}"

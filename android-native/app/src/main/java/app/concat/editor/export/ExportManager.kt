@@ -26,12 +26,24 @@ import kotlinx.coroutines.withContext
 /** A choice on the export sheet. */
 data class ExportPreset(val label: String, val shortSide: Int, val crf: Int, val preset: String)
 
+/**
+ * The sizes the export sheet offers, largest first: 4K down to 240p, so a
+ * small file for sharing is one tap away. The frame keeps the timeline's
+ * shape at every rung (`sized`), never stretched.
+ */
 val EXPORT_PRESETS = listOf(
-    ExportPreset("720p", 720, 23, "veryfast"),
-    ExportPreset("1080p", 1080, 20, "medium"),
-    ExportPreset("1080p HQ", 1080, 17, "slow"),
     ExportPreset("4K", 2160, 20, "medium"),
+    ExportPreset("1080p HQ", 1080, 17, "slow"),
+    ExportPreset("1080p", 1080, 20, "medium"),
+    ExportPreset("720p", 720, 23, "veryfast"),
+    ExportPreset("540p", 540, 24, "veryfast"),
+    ExportPreset("480p", 480, 25, "veryfast"),
+    ExportPreset("360p", 360, 26, "veryfast"),
+    ExportPreset("240p", 240, 28, "veryfast"),
 )
+
+/** The rung the sheet starts on: 1080p, the shape most edits are cut at. */
+val DEFAULT_EXPORT_PRESET = EXPORT_PRESETS.first { it.label == "1080p" }
 
 sealed interface ExportState {
     data object Idle : ExportState

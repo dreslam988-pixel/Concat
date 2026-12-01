@@ -1,0 +1,25 @@
+[effect]
+id = "concat.warm-studio"
+name = "Warm Studio"
+kind = "audio"
+category = "Studio"
+order = 53
+intensity = "amount"
+description = "Soft top, round bottom, a level that holds: the sound of a quiet room and a good microphone."
+
+[[param]]
+key = "amount"
+label = "Amount"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[ffmpeg]
+let = [
+  "body = 1.5 + (amount / 100) * 2.5",
+  "air = 0 - (amount / 100) * 1.5",
+  "ratio = 2 + (amount / 100)",
+]
+chain = "lowpass=f=15000,bass=g={fixed(body, 2)}:f=120,treble=g={fixed(air, 2)}:f=8000,acompressor=threshold=-18dB:ratio={fixed(ratio, 1)}:attack=12:release=200,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=10"

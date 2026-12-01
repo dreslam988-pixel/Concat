@@ -1,0 +1,13 @@
+[[case]]
+name = "default"
+chain = "lowpass=f=15000,bass=g=2.88:f=120,treble=g=-0.83:f=8000,acompressor=threshold=-18dB:ratio=2.5:attack=12:release=200,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=10"
+
+[[case]]
+name = "minimum"
+at = "min"
+chain = "lowpass=f=15000,bass=g=1.50:f=120,treble=g=0.00:f=8000,acompressor=threshold=-18dB:ratio=2.0:attack=12:release=200,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=10"
+
+[[case]]
+name = "maximum"
+at = "max"
+chain = "lowpass=f=15000,bass=g=4.00:f=120,treble=g=-1.50:f=8000,acompressor=threshold=-18dB:ratio=3.0:attack=12:release=200,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=10"

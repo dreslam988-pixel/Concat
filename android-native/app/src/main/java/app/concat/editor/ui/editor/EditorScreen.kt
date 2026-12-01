@@ -109,10 +109,10 @@ import kotlinx.coroutines.delay
 private enum class Menu { Root, Audio, Text }
 
 /** A tool's options, open above the toolbar. */
-private enum class Panel { Speed, Volume, Opacity, Fade, Crop, Mask, Animation, TextNew, TextEdit, Effects, Filters, Transitions, Aspect, Background, Captions, Speech, Voiceover, Stickers, Cover }
+private enum class Panel { Speed, Volume, Noise, Opacity, Fade, Crop, Mask, Animation, TextNew, TextEdit, Effects, Filters, Transitions, Aspect, Background, Captions, Speech, Voiceover, Stickers, Cover }
 
 /** The panels that belong to the selected clip, closed when it is let go. */
-private val CLIP_PANELS = setOf(Panel.Speed, Panel.Volume, Panel.Opacity, Panel.Fade, Panel.Crop, Panel.Mask, Panel.Animation, Panel.TextEdit, Panel.Effects, Panel.Filters)
+private val CLIP_PANELS = setOf(Panel.Speed, Panel.Volume, Panel.Noise, Panel.Opacity, Panel.Fade, Panel.Crop, Panel.Mask, Panel.Animation, Panel.TextEdit, Panel.Effects, Panel.Filters)
 
 /** One tool of the bottom toolbar. */
 private class Tool(val icon: ImageVector, val label: String, val enabled: Boolean = true, val active: Boolean = false, val onClick: () -> Unit)
@@ -333,12 +333,33 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                             cover = coverImage,
                         )
                     }
-                    PanelSlot(visible = panel != null, modifier = Modifier.align(Alignment.BottomCenter)) {
+                    PanelSlot(visible = panel != null || catalogueShelf != null, modifier = Modifier.align(Alignment.BottomCenter)) {
                         Box(Modifier.fillMaxWidth().heightIn(max = room)) {
+                            val shelf = catalogueShelf
+                            // The catalogue is a panel here, under the transport bar:
+                            // the preview above keeps playing while it is open.
+                            if (shelf != null) {
+                                CataloguePanel(
+                                    shelf, catalogue, model, catalogueAdjust, room,
+                                    onDismiss = { catalogueShelf = null },
+                                    modifier = Modifier.align(Alignment.BottomCenter),
+                                )
+                            } else {
                             val close = { panel = null }
                             when (shownPanel) {
                                 Panel.Speed -> selected?.let { SpeedPanel(it, model::setSpeed, close) }
                                 Panel.Volume -> selected?.let { VolumePanel(it, model::setVolume, model::toggleMute, close) }
+                                Panel.Noise -> selected?.let { clip ->
+                                    val link = model.noiseLink(clip)
+                                    NoisePanel(
+                                        clip = clip,
+                                        initial = link?.second ?: NOISE_DEFAULT,
+                                        on = link?.third ?: false,
+                                        onApply = { strength -> model.applyNoise(strength, on = true) },
+                                        onCompare = { wanted, strength -> model.setNoiseEnabled(wanted, strength) },
+                                        onClose = close,
+                                    )
+                                }
                                 Panel.Opacity -> selected?.let { OpacityPanel(it, model::setOpacity, close) }
                                 Panel.Fade -> selected?.let { FadePanel(it, model::setFades, close) }
                                 Panel.Crop -> selected?.let { CropPanel(it, { patch -> model.setLook("Crop", patch) }, close) }
@@ -380,6 +401,7 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                 Panel.Speech -> SpeechSheet(speech, model, onDismiss = close)
                                 Panel.Voiceover -> VoiceoverSheet(voiceover, model, onDismiss = close)
                                 null -> Unit
+                            }
                             }
                         }
                     }
@@ -437,9 +459,6 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
         }
     }
 
-    catalogueShelf?.let { shelf ->
-        CatalogueSheet(shelf, catalogue, model, catalogueAdjust, onDismiss = { catalogueShelf = null })
-    }
     if (exporting) ExportSheet(model, onDismiss = { exporting = false })
     if (renaming && view != null) {
         RenameDialog(view.name, onDismiss = { renaming = false }) {
@@ -662,6 +681,7 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
         if (selected.kind != ClipKind.Text) add(Tool(ConcatIcons.SpeedConstant, "Speed", active = panel == Panel.Speed, onClick = open(Panel.Speed)))
         if (sound) add(Tool(ConcatIcons.Volume, "Volume", active = panel == Panel.Volume, onClick = open(Panel.Volume)))
         if (sound) add(Tool(ConcatIcons.Curves, "Fade", active = panel == Panel.Fade, onClick = open(Panel.Fade)))
+        if (sound) add(Tool(ConcatIcons.Eraser, "Noise", active = panel == Panel.Noise, onClick = open(Panel.Noise)))
         add(Tool(ConcatIcons.Trash, "Delete", onClick = m::delete))
         add(Tool(ConcatIcons.Copy, "Duplicate", onClick = m::duplicate))
         add(Tool(ConcatIcons.Sparkle, "Effects", active = panel == Panel.Effects, onClick = open(Panel.Effects)))

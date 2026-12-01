@@ -1,0 +1,25 @@
+[effect]
+id = "concat.podcast"
+name = "Podcast"
+kind = "audio"
+category = "Studio"
+order = 51
+intensity = "amount"
+description = "Close and warm, the way a spoken show is mixed: body under the voice, soft edges, an even level."
+
+[[param]]
+key = "amount"
+label = "Amount"
+min = 0
+max = 100
+default = 60
+step = 1
+unit = "%"
+
+[ffmpeg]
+let = [
+  "warm = 1.0 + (amount / 100) * 2.0",
+  "ratio = 2.5 + (amount / 100) * 1.5",
+  "deess = 0.15 + (amount / 100) * 0.30",
+]
+chain = "highpass=f=70,lowpass=f=12000,equalizer=f=180:t=q:w=0.8:g={fixed(warm, 2)},deesser=i={fixed(deess, 2)},acompressor=threshold=-18dB:ratio={fixed(ratio, 1)}:attack=8:release=150,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=9"

@@ -1,0 +1,25 @@
+[effect]
+id = "concat.clarity"
+name = "Clarity"
+kind = "audio"
+category = "Studio"
+order = 54
+intensity = "amount"
+description = "Every word apart: the boxiness out, the consonants up, the hiss on the s held back."
+
+[[param]]
+key = "amount"
+label = "Amount"
+min = 0
+max = 100
+default = 60
+step = 1
+unit = "%"
+
+[ffmpeg]
+let = [
+  "box = 0 - 1.5 - (amount / 100) * 2.0",
+  "edge = 1.0 + (amount / 100) * 2.5",
+  "deess = 0.20 + (amount / 100) * 0.30",
+]
+chain = "highpass=f=120,equalizer=f=250:t=q:w=1.2:g={fixed(box, 2)},equalizer=f=4000:t=q:w=1.0:g={fixed(edge, 2)},deesser=i={fixed(deess, 2)},alimiter=limit=0.95"

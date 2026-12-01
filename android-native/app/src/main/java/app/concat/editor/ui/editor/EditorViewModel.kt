@@ -322,6 +322,43 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
         change(name) { apply(Commands.setChain(clip.id, field, chain + AppliedEffect.fresh(packageId))) }
     }
 
+    /** The clip's noise-removal link: where it sits in the sound chain, how hard, and whether it is on. */
+    fun noiseLink(clip: Clip): Triple<Int, Double, Boolean>? {
+        val index = clip.filters.indexOfFirst { it.id == "concat.denoise" || it.id == "denoise" }
+        if (index < 0) return null
+        val link = clip.filters[index]
+        return Triple(index, link.params["strength"] ?: NOISE_DEFAULT, link.enabled)
+    }
+
+    /**
+     * Noise removal on the selected clip at [strength], one undo step: the
+     * link it already has is set, or one is added at the end of its sound
+     * chain. [on] is the Before/After switch: off keeps the link in place
+     * and the engine skips it.
+     */
+    fun applyNoise(strength: Double, on: Boolean) {
+        val clip = selectedClip() ?: return say("Select a clip first.")
+        val chain = clip.filters.map { it.raw }.toMutableList()
+        val index = chain.indexOfFirst { raw ->
+            val id = JSONObject(raw.toString()).optString("id")
+            id == "concat.denoise" || id == "denoise"
+        }
+        val link = if (index >= 0) JSONObject(chain[index].toString()) else AppliedEffect.fresh("concat.denoise")
+        val params = link.optJSONObject("params") ?: JSONObject()
+        params.put("strength", strength)
+        link.put("params", params).put("enabled", on)
+        if (index >= 0) chain[index] = link else chain.add(link)
+        change("Noise removal") { apply(Commands.setChain(clip.id, "filters", chain)) }
+    }
+
+    /** The Before/After switch: the same link heard off or on, without an undo step of its own. */
+    fun setNoiseEnabled(on: Boolean, strength: Double = NOISE_DEFAULT) {
+        val clip = selectedClip() ?: return say("Select a clip first.")
+        val link = noiseLink(clip) ?: return applyNoise(strength, on)
+        val raw = JSONObject(clip.filters[link.first].raw.toString()).put("enabled", on)
+        setLink(clip.id, "filters", link.first, raw)
+    }
+
     private val liveChains = Channel<Triple<String, String, List<JSONObject>>>(Channel.CONFLATED)
 
     init {

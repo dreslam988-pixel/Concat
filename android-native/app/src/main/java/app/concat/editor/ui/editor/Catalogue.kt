@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -29,7 +30,6 @@ import app.concat.editor.ui.icons.ConcatIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -37,7 +37,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import app.concat.editor.ui.components.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
@@ -112,14 +112,26 @@ fun Shelf.kinds(clip: Clip?): List<String> = when (this) {
 }
 
 /**
- * A shelf of the catalogue: Browse, a searchable grid grouped by
- * category, where a tap applies the package to the selected clip; and
- * Adjust, the selected clip's chain links of this shelf's kinds, each
- * with sliders from its parameters that change the picture as they move.
+ * A shelf of the catalogue, as a panel over the timeline and not a sheet
+ * over everything: Browse, a searchable grid grouped by category, where a
+ * tap applies the package to the selected clip; and Adjust, the selected
+ * clip's chain links of this shelf's kinds, each with steppers and sliders
+ * from its parameters that change the sound or the picture as they move.
+ *
+ * The panel stops under the transport bar, so the preview above keeps
+ * playing and the edit shows while the controls are open.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorViewModel, adjustFirst: Boolean, onDismiss: () -> Unit) {
+fun CataloguePanel(
+    shelf: Shelf,
+    catalogue: CatalogueViewModel,
+    editor: EditorViewModel,
+    adjustFirst: Boolean,
+    maxHeight: Dp,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state by catalogue.ui.collectAsStateWithLifecycle()
     val editorUi by editor.ui.collectAsStateWithLifecycle()
     val clip = editorUi.view?.clip(editorUi.selected)
@@ -135,52 +147,59 @@ fun CatalogueSheet(shelf: Shelf, catalogue: CatalogueViewModel, editor: EditorVi
             (query.isBlank() || listOf(pkg.name, pkg.category, pkg.description).any { it.contains(query.trim(), ignoreCase = true) })
     }
     val categories = offered.map { it.category }.distinct().sorted()
+    // The sheet's own content scrolls inside what the timeline leaves it.
+    val room = (maxHeight - 210.dp).coerceAtLeast(120.dp)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+            .background(Palette.raised).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             SheetTitle(shelf.title)
-            TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Browse") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Adjust") }, enabled = clip != null)
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onDismiss) { Text("Close") }
+        }
+        TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Browse") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Adjust") }, enabled = clip != null)
+        }
+        if (tab == 0) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                leadingIcon = { Icon(ConcatIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                placeholder = { Text("Search ${shelf.title.lowercase()}") },
+            )
+            ChoiceChips(listOf<String?>(null) + categories, category, { it ?: "All" }) { category = it }
+            when {
+                !state.loaded -> SectionLabel("Loading...")
+                state.error != null -> SectionLabel(state.error ?: "")
+                shown.isEmpty() -> SectionLabel("Nothing matches.")
             }
-            if (tab == 0) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    leadingIcon = { Icon(ConcatIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    placeholder = { Text("Search ${shelf.title.lowercase()}") },
-                )
-                ChoiceChips(listOf<String?>(null) + categories, category, { it ?: "All" }) { category = it }
-                when {
-                    !state.loaded -> SectionLabel("Loading...")
-                    state.error != null -> SectionLabel(state.error ?: "")
-                    shown.isEmpty() -> SectionLabel("Nothing matches.")
-                }
-                if (shelf != Shelf.Transitions && clip == null) SectionLabel("Select a clip to apply one.")
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(92.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    for ((group, packages) in shown.groupBy { it.category }.toSortedMap()) {
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "header-$group") {
-                            Text(group, color = Palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-                        }
-                        items(packages, key = { it.id }) { pkg ->
-                            PackageTile(pkg, enabled = clip != null || shelf == Shelf.Transitions) {
-                                editor.applyPackage(pkg.kind, pkg.id, pkg.name)
-                                if (pkg.params.any { it.sliderable }) tab = 1
-                            }
+            if (shelf != Shelf.Transitions && clip == null) SectionLabel("Select a clip to apply one.")
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(92.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(max = room),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for ((group, packages) in shown.groupBy { it.category }.toSortedMap()) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "header-$group") {
+                        Text(group, color = Palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                    }
+                    items(packages, key = { it.id }) { pkg ->
+                        PackageTile(pkg, enabled = clip != null || shelf == Shelf.Transitions) {
+                            editor.applyPackage(pkg.kind, pkg.id, pkg.name)
+                            if (pkg.params.any { it.sliderable }) tab = 1
                         }
                     }
                 }
-            } else {
-                AdjustChain(clip, kinds, catalogue, editor)
             }
-            Spacer(Modifier.navigationBarsPadding().padding(bottom = 8.dp))
+        } else {
+            AdjustChain(clip, kinds, catalogue, editor, room)
         }
     }
 }
@@ -206,7 +225,7 @@ private fun PackageTile(pkg: PackageInfo, enabled: Boolean, onClick: () -> Unit)
 
 /** The selected clip's links of [kinds], newest first, each with its knobs. */
 @Composable
-private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueViewModel, editor: EditorViewModel) {
+private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueViewModel, editor: EditorViewModel, room: Dp) {
     if (clip == null) {
         SectionLabel("Select a clip to adjust what is on it.")
         return
@@ -228,7 +247,7 @@ private fun AdjustChain(clip: Clip?, kinds: List<String>, catalogue: CatalogueVi
         SectionLabel("Nothing applied yet: pick one under Browse.")
         return
     }
-    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxWidth().heightIn(max = room), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(links, key = { "${clip.id}/${it.first}/${it.second}/${it.third.id}" }) { (field, index, link) ->
             LinkCard(clip, field, index, link, catalogue.find(link.id), editor, removable = clip.kind != ClipKind.Transition)
         }
@@ -301,16 +320,43 @@ private fun ParamControl(param: ParamInfo, value: Double, onChange: (Double) -> 
                 val shown = if (param.type == "int" || step >= 1) "%.0f".format(value) else "%.2f".format(value)
                 Text("$shown${param.unit}", color = Palette.accent, fontSize = 12.sp)
             }
-            Slider(
-                value = value.toFloat().coerceIn(low, high),
-                onValueChange = { raw ->
-                    var next = raw.toDouble()
-                    if (step > 0) next = param.min + ((next - param.min) / step).roundToInt() * step
-                    onChange(next.coerceIn(param.min, param.max))
-                },
-                valueRange = low..high,
-                steps = steps,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // A step down and a step up either side of the rail: the same
+                // nudge a thumb wants for "a little more echo, a little less".
+                StepButton("−", enabled = value > param.min + 1e-9) { onChange(stepped(param, value, -1)) }
+                Slider(
+                    value = value.toFloat().coerceIn(low, high),
+                    onValueChange = { raw ->
+                        var next = raw.toDouble()
+                        if (step > 0) next = param.min + ((next - param.min) / step).roundToInt() * step
+                        onChange(next.coerceIn(param.min, param.max))
+                    },
+                    valueRange = low..high,
+                    steps = steps,
+                    modifier = Modifier.weight(1f),
+                )
+                StepButton("+", enabled = value < param.max - 1e-9) { onChange(stepped(param, value, 1)) }
+            }
         }
+    }
+}
+
+/** [value] moved [direction] steps of [param]'s own size, kept in range. */
+private fun stepped(param: ParamInfo, value: Double, direction: Int): Double {
+    val step = if (param.type == "int") param.step.coerceAtLeast(1.0) else param.step.coerceAtLeast(0.001)
+    val next = value + direction * step
+    return (param.min + ((next - param.min) / step).roundToInt() * step).coerceIn(param.min, param.max)
+}
+
+/** The small round −/+ beside a rail. */
+@Composable
+private fun StepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        contentPadding = PaddingValues(0.dp),
+        modifier = Modifier.size(36.dp),
+    ) {
+        Text(label, color = if (enabled) Palette.accent else Palette.muted, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }

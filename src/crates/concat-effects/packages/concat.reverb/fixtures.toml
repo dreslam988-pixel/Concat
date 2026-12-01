@@ -1,0 +1,13 @@
+[[case]]
+name = "default"
+chain = "aecho=0.81:0.44:24|43|70|106|146|201:0.48|0.41|0.34|0.27|0.21|0.15,alimiter=limit=0.95"
+
+[[case]]
+name = "minimum"
+at = "min"
+chain = "aecho=0.95:0.10:8|14|23|35|49|67:0.26|0.22|0.18|0.14|0.11|0.08,alimiter=limit=0.95"
+
+[[case]]
+name = "maximum"
+at = "max"
+chain = "aecho=0.65:0.85:40|72|117|177|243|334:0.76|0.65|0.54|0.43|0.33|0.24,alimiter=limit=0.95"

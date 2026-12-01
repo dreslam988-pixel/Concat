@@ -127,6 +127,51 @@ fun VolumePanel(clip: Clip, onApply: (Double) -> Unit, onMute: () -> Unit, onClo
     }
 }
 
+/**
+ * Noise removal: how hard, and a Before/After switch that hears it off and
+ * on. The default is light on purpose: at light settings the filter takes
+ * the hiss and hum out and leaves the voice's own shape alone; pushed to
+ * the top it goes quieter still and can colour the voice.
+ */
+const val NOISE_DEFAULT = 35.0
+
+@Composable
+fun NoisePanel(
+    clip: Clip,
+    initial: Double,
+    on: Boolean,
+    onApply: (Double) -> Unit,
+    onCompare: (Boolean, Double) -> Unit,
+    onClose: () -> Unit,
+) {
+    var value by remember(clip.id) { mutableFloatStateOf(initial.toFloat()) }
+    var onNow by remember(clip.id) { mutableStateOf(on) }
+    ToolPanel("Noise removal", onClose = onClose, onConfirm = onClose) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            ChoiceChip("Before", selected = !onNow, onClick = {
+                onNow = false
+                onCompare(false, value.toDouble())
+            })
+            ChoiceChip("After", selected = onNow, onClick = {
+                onNow = true
+                onCompare(true, value.toDouble())
+            })
+        }
+        ValueSlider(
+            "Strength",
+            value,
+            0f..100f,
+            { "${it.toInt()}%" },
+            onChange = { value = it },
+            onDone = { onApply(value.toDouble()) },
+        )
+        PanelLabel(
+            if (value <= 45f) "Light: takes the hiss and hum out and leaves the voice as it is."
+            else "Strong: quieter, and it can colour the voice.",
+        )
+    }
+}
+
 /** How see-through a picture or title is. */
 @Composable
 fun OpacityPanel(clip: Clip, onApply: (Double) -> Unit, onClose: () -> Unit) {

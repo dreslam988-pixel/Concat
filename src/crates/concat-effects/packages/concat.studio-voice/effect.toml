@@ -1,0 +1,28 @@
+[effect]
+id = "concat.studio-voice"
+name = "Studio Voice"
+kind = "audio"
+category = "Studio"
+order = 50
+intensity = "amount"
+description = "A clean recording booth: rumble and hiss gone, a level that stays put, and a voice that sits forward."
+
+[[param]]
+key = "amount"
+label = "Amount"
+min = 0
+max = 100
+default = 70
+step = 1
+unit = "%"
+
+[ffmpeg]
+let = [
+  "gate = 0.02 + (amount / 100) * 0.03",
+  "mud = 0 - 1.5 - (amount / 100) * 2.0",
+  "presence = 1.0 + (amount / 100) * 3.0",
+  "thr = 0.40 - (amount / 100) * 0.20",
+  "ratio = 2.5 + (amount / 100) * 2.0",
+  "deess = (amount / 100) * 0.6",
+]
+chain = "highpass=f=85,agate=threshold={fixed(gate, 3)}:ratio=2:attack=5:release=150,equalizer=f=250:t=q:w=1.0:g={fixed(mud, 2)},equalizer=f=3000:t=q:w=1.0:g={fixed(presence, 2)},deesser=i={fixed(deess, 2)},acompressor=threshold={fixed(thr, 3)}:ratio={fixed(ratio, 1)}:attack=10:release=120,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=11"

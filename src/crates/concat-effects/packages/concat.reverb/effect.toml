@@ -1,0 +1,36 @@
+[effect]
+id = "concat.reverb"
+name = "Reverb"
+kind = "audio"
+category = "Space"
+order = 31
+intensity = "amount"
+aliases = ["reverb"]
+description = "A room around the sound: many reflections, fading together."
+
+[[param]]
+key = "amount"
+label = "Amount"
+min = 0
+max = 100
+default = 45
+step = 1
+unit = "%"
+
+[[param]]
+key = "size"
+label = "Size"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[ffmpeg]
+let = [
+  "s = 0.35 + (size / 100) * 1.4",
+  "w = 0.10 + (amount / 100) * 0.75",
+  "d = 0.95 - (amount / 100) * 0.30",
+  "k = 0.30 + (amount / 100) * 0.60",
+]
+chain = "aecho={fixed(d, 2)}:{fixed(w, 2)}:{round(23 * s)}|{round(41 * s)}|{round(67 * s)}|{round(101 * s)}|{round(139 * s)}|{round(191 * s)}:{fixed(0.85 * k, 2)}|{fixed(0.72 * k, 2)}|{fixed(0.60 * k, 2)}|{fixed(0.48 * k, 2)}|{fixed(0.37 * k, 2)}|{fixed(0.27 * k, 2)},alimiter=limit=0.95"

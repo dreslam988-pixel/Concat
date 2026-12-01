@@ -1,0 +1,24 @@
+[effect]
+id = "concat.broadcast"
+name = "Broadcast"
+kind = "audio"
+category = "Studio"
+order = 52
+intensity = "amount"
+description = "The loud, present sound of a news read: forward in the middle, held down, and never over the line."
+
+[[param]]
+key = "amount"
+label = "Amount"
+min = 0
+max = 100
+default = 70
+step = 1
+unit = "%"
+
+[ffmpeg]
+let = [
+  "presence = 1.0 + (amount / 100) * 2.0",
+  "ratio = 3 + (amount / 100) * 2",
+]
+chain = "highpass=f=100,equalizer=f=2500:t=q:w=0.9:g={fixed(presence, 2)},acompressor=threshold=-20dB:ratio={fixed(ratio, 1)}:attack=5:release=80,alimiter=limit=0.95,loudnorm=I=-14:TP=-1:LRA=7"

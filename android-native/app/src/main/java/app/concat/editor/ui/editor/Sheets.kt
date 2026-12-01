@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.concat.editor.api.Clip
+import app.concat.editor.export.DEFAULT_EXPORT_PRESET
 import app.concat.editor.export.EXPORT_PRESETS
 import app.concat.editor.export.ExportState
 import app.concat.editor.ui.Palette
@@ -64,7 +67,7 @@ import app.concat.editor.ui.Palette
 fun ExportSheet(model: EditorViewModel, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val state by model.exports.state.collectAsStateWithLifecycle()
-    var preset by remember { mutableStateOf(EXPORT_PRESETS[1]) }
+    var preset by remember { mutableStateOf(DEFAULT_EXPORT_PRESET) }
     // The progress notification needs the permission from API 33; the
     // export runs either way.
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -85,7 +88,11 @@ fun ExportSheet(model: EditorViewModel, onDismiss: () -> Unit) {
             when (val now = state) {
                 ExportState.Idle -> {
                     Text("Export", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Eight rungs do not fit a phone's width: the row scrolls.
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         for (option in EXPORT_PRESETS) {
                             FilterChip(selected = option == preset, onClick = { preset = option }, label = { Text(option.label) })
                         }
