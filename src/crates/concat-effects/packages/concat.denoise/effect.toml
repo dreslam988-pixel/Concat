@@ -18,7 +18,7 @@ unit = "%"
 
 [ffmpeg]
 let = [
-  "nf = 0 - 20",
+  "nf = 0 - 30",
   "nr = 0.01 + (strength / 100) * 24",
 ]
 chain = "afftdn=nf={fixed(nf, 1)}:nr={fixed(nr, 2)}"
