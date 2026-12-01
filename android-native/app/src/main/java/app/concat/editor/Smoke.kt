@@ -3,12 +3,14 @@
 
 package app.concat.editor
 
+import android.os.SystemClock
 import android.util.Log
 import app.concat.editor.api.Commands
 import app.concat.editor.export.EXPORT_PRESETS
 import app.concat.editor.export.ExportState
 import java.io.File
 import org.json.JSONObject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -123,6 +125,37 @@ object Smoke {
                 // Left on the clip for the screenshots of the adjust tab.
                 app.api.apply(path, Commands.setChain(clipId, "filters", fx("concat.reverb", "amount" to 70.0, "size" to 70.0) + fx("concat.echo", "delay" to 0.3, "decay" to 0.5)))
                 app.api.save(path)
+                // How long a changed sound treatment takes to reach the
+                // mix: the new decode landing in the project's audio cache
+                // after the edit, which is when the preview starts to
+                // sound it. First settle on the untreated clip (a copy,
+                // near-instant), then time one reverb going on.
+                val preview = app.api.engine.preview(path)
+                val audioCache = File(path, "cache/audio")
+                app.api.apply(path, Commands.setChain(clipId, "filters", emptyList()))
+                preview.refresh()
+                var lastCount = -1
+                var lastChange = SystemClock.elapsedRealtime()
+                val settleStart = lastChange
+                while (SystemClock.elapsedRealtime() - settleStart < 60000) {
+                    val count = audioCache.listFiles { f -> f.name.endsWith(".wav") }?.size ?: 0
+                    if (count != lastCount) { lastCount = count; lastChange = SystemClock.elapsedRealtime() }
+                    if (lastCount > 0 && SystemClock.elapsedRealtime() - lastChange > 1500) break
+                    delay(100)
+                }
+                val before = audioCache.listFiles { f -> f.name.endsWith(".wav") }?.map { it.name }?.toSet() ?: emptySet()
+                val t0 = SystemClock.elapsedRealtime()
+                app.api.apply(path, Commands.setChain(clipId, "filters", fx("concat.reverb", "amount" to 85.0, "size" to 65.0)))
+                preview.refresh()
+                var landed = false
+                while (SystemClock.elapsedRealtime() - t0 < 30000) {
+                    val now = audioCache.listFiles { f -> f.name.endsWith(".wav") }?.map { it.name }?.toSet() ?: emptySet()
+                    if ((now - before).isNotEmpty()) { landed = true; break }
+                    delay(50)
+                }
+                val took = SystemClock.elapsedRealtime() - t0
+                if (landed) Log.i(TAG, "smoke: effect decode $took ms to the mix")
+                else Log.e(TAG, "smoke: effect decode did not land within 30 s")
                 if (failed) Log.e(TAG, "smoke: the export run failed: a matrix run failed")
                 else Log.i(TAG, "smoke: export finished: ${outDir.absolutePath} (${outDir.listFiles()?.size} files)")
             } catch (error: Exception) {

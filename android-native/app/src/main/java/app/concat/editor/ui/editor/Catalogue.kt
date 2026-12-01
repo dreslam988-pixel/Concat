@@ -98,7 +98,7 @@ class CatalogueViewModel(application: Application) : AndroidViewModel(applicatio
 }
 
 /** Which packages a sheet shows, and what it is called. */
-enum class Shelf(val title: String) { Effects("Effects"), Filters("Filters"), Transitions("Transitions") }
+enum class Shelf(val title: String) { Effects("Effects"), Filters("Filters"), Transitions("Transitions"), Sound("Audio editing") }
 
 /** The package kinds a shelf offers for [clip]. */
 fun Shelf.kinds(clip: Clip?): List<String> = when (this) {
@@ -109,6 +109,9 @@ fun Shelf.kinds(clip: Clip?): List<String> = when (this) {
     }
     Shelf.Filters -> listOf("filter")
     Shelf.Transitions -> listOf("transition")
+    // The sound shelf is the clip's sound alone: echo, reverb, the studio
+    // group and the cleaning, none of the picture's treatments.
+    Shelf.Sound -> listOf("audio")
 }
 
 /**
@@ -160,9 +163,14 @@ private fun CataloguePanelBody(
     LaunchedEffect(Unit) { catalogue.load() }
 
     val offered = state.packages.filter { it.kind in kinds }
+    // The search matches what the reader sees: the names show translated,
+    // so the Arabic for a name finds it as its English does.
     val shown = offered.filter { pkg ->
         (category == null || pkg.category == category) &&
-            (query.isBlank() || listOf(pkg.name, pkg.category, pkg.description).any { it.contains(query.trim(), ignoreCase = true) })
+            (query.isBlank() || listOf(pkg.name, pkg.category, pkg.description).any {
+                it.contains(query.trim(), ignoreCase = true) ||
+                    app.concat.editor.ui.components.Tr.tr(it).contains(query.trim(), ignoreCase = true)
+            })
     }
     val categories = offered.map { it.category }.distinct().sorted()
     // The sheet's own content scrolls inside what the timeline leaves it.

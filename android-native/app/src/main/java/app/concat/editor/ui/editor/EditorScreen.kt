@@ -174,13 +174,14 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     val clipCount = ui.view?.clips?.size ?: 0
     LaunchedEffect(clipCount, startTool) {
         val tool = startTool?.removeSuffix("-play")
-        if (clipCount > 0 && tool in setOf("noise", "effects", "adjust", "export")) {
+        if (clipCount > 0 && tool in setOf("noise", "effects", "adjust", "export", "sound")) {
             ui.view?.clips?.firstOrNull { it.kind != ClipKind.Transition }?.let { model.select(it.id) }
             when (tool) {
                 "noise" -> panel = Panel.Noise
                 "effects" -> catalogueShelf = Shelf.Effects
                 "adjust" -> { catalogueAdjust = true; catalogueShelf = Shelf.Effects }
                 "export" -> exporting = true
+                "sound" -> catalogueShelf = Shelf.Sound
             }
             if (startTool?.endsWith("-play") == true) {
                 kotlinx.coroutines.delay(1500)
@@ -696,6 +697,10 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
     val moved = selected.scale != 1.0 || selected.offsetX != 0.0 || selected.offsetY != 0.0 || selected.rotation != 0.0
     return buildList {
         add(back)
+        // The clip's sound in one easy place: echo, reverb, the studio
+        // group and the cleaning, first in the row as it is what a voice
+        // recording is here for.
+        if (sound) add(Tool(ConcatIcons.Waveform, "Audio editing") { a.catalogue(Shelf.Sound, false) })
         if (selected.kind == ClipKind.Text) add(Tool(ConcatIcons.TextMark, "Edit", active = panel == Panel.TextEdit, onClick = open(Panel.TextEdit)))
         add(Tool(ConcatIcons.Split, "Split", onClick = a.split))
         if (selected.kind != ClipKind.Text) add(Tool(ConcatIcons.SpeedConstant, "Speed", active = panel == Panel.Speed, onClick = open(Panel.Speed)))

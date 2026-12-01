@@ -23,6 +23,7 @@ object Tr {
     "Aspect ratio" to "أبعاد الصورة",
     "Aspect" to "الأبعاد",
     "Audio" to "الصوت",
+    "Audio editing" to "تعديل الصوت",
     "Auto captions" to "ترجمة تلقائية",
     "Auto" to "تلقائي",
     "Back to presets" to "رجوع للإعدادات الجاهزة",
