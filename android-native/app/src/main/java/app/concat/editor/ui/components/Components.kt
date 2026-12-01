@@ -165,21 +165,40 @@ fun ValueSlider(
             Text(label, style = ConcatType.label, color = ConcatColors.fgMuted, modifier = Modifier.weight(1f))
             Text(describe(value), style = ConcatType.timecode, color = ConcatColors.accent)
         }
-        Slider(
-            value = value.coerceIn(range),
-            onValueChange = onChange,
-            onValueChangeFinished = onDone,
-            valueRange = range,
-            steps = steps,
-            colors = SliderDefaults.colors(
-                thumbColor = ConcatColors.fgHot,
-                activeTrackColor = ConcatColors.accent,
-                inactiveTrackColor = ConcatColors.fieldActive,
-                activeTickColor = ConcatColors.onAccent,
-                inactiveTickColor = ConcatColors.fgDim,
-            ),
-            modifier = Modifier.height(36.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // A step down and a step up either side of the rail: a thumb's
+            // "a little more, a little less".
+            val nudge = (range.endInclusive - range.start) / 20f
+            Box(
+                Modifier.size(36.dp).clickable(role = Role.Button) {
+                    onChange((value - nudge).coerceIn(range))
+                    onDone()
+                },
+                contentAlignment = Alignment.Center,
+            ) { Text("−", color = ConcatColors.accent, fontSize = 22.sp) }
+            Slider(
+                value = value.coerceIn(range),
+                onValueChange = onChange,
+                onValueChangeFinished = onDone,
+                valueRange = range,
+                steps = steps,
+                colors = SliderDefaults.colors(
+                    thumbColor = ConcatColors.fgHot,
+                    activeTrackColor = ConcatColors.accent,
+                    inactiveTrackColor = ConcatColors.fieldActive,
+                    activeTickColor = ConcatColors.onAccent,
+                    inactiveTickColor = ConcatColors.fgDim,
+                ),
+                modifier = Modifier.weight(1f).height(36.dp),
+            )
+            Box(
+                Modifier.size(36.dp).clickable(role = Role.Button) {
+                    onChange((value + nudge).coerceIn(range))
+                    onDone()
+                },
+                contentAlignment = Alignment.Center,
+            ) { Text("+", color = ConcatColors.accent, fontSize = 22.sp) }
+        }
     }
 }
 

@@ -32,7 +32,7 @@ for n in $(seq -w 1 24); do
   adb exec-out screencap -p > "$out/burst/b$n.png"
   sleep 0.5
 done
-for tool in noise effects export; do
+for tool in noise effects adjust export; do
   adb shell am force-stop "$pkg"
   adb shell am start -n "$pkg/app.concat.editor.MainActivity" --es open "$project" --es tool "$tool" >/dev/null 2>&1
   sleep 20

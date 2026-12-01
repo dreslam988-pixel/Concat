@@ -132,6 +132,24 @@ fun CataloguePanel(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Light text on the dark panel: the default content colour was near black.
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalContentColor provides Palette.text,
+    ) {
+        CataloguePanelBody(shelf, catalogue, editor, adjustFirst, maxHeight, onDismiss, modifier)
+    }
+}
+
+@Composable
+private fun CataloguePanelBody(
+    shelf: Shelf,
+    catalogue: CatalogueViewModel,
+    editor: EditorViewModel,
+    adjustFirst: Boolean,
+    maxHeight: Dp,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state by catalogue.ui.collectAsStateWithLifecycle()
     val editorUi by editor.ui.collectAsStateWithLifecycle()
     val clip = editorUi.view?.clip(editorUi.selected)
@@ -171,7 +189,13 @@ fun CataloguePanel(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 leadingIcon = { Icon(ConcatIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                placeholder = { Text("Search ${shelf.title.lowercase()}") },
+                placeholder = { Text(app.concat.editor.ui.components.Tr.tr("Search") + " " + app.concat.editor.ui.components.Tr.tr(shelf.title), color = Palette.muted) },
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Palette.text,
+                    unfocusedTextColor = Palette.text,
+                    focusedBorderColor = Palette.accent,
+                    unfocusedBorderColor = Palette.muted,
+                ),
             )
             ChoiceChips(listOf<String?>(null) + categories, category, { it ?: "All" }) { category = it }
             when {

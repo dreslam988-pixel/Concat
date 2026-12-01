@@ -174,11 +174,12 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     val clipCount = ui.view?.clips?.size ?: 0
     LaunchedEffect(clipCount, startTool) {
         val tool = startTool?.removeSuffix("-play")
-        if (clipCount > 0 && tool in setOf("noise", "effects", "export")) {
+        if (clipCount > 0 && tool in setOf("noise", "effects", "adjust", "export")) {
             ui.view?.clips?.firstOrNull { it.kind != ClipKind.Transition }?.let { model.select(it.id) }
             when (tool) {
                 "noise" -> panel = Panel.Noise
                 "effects" -> catalogueShelf = Shelf.Effects
+                "adjust" -> { catalogueAdjust = true; catalogueShelf = Shelf.Effects }
                 "export" -> exporting = true
             }
             if (startTool?.endsWith("-play") == true) {

@@ -85,6 +85,9 @@ object Smoke {
                         else -> Unit
                     }
                 }
+                // Left on the clip for the screenshots of the adjust tab.
+                app.api.apply(path, Commands.setChain(clipId, "filters", fx("concat.reverb", "amount" to 70.0, "size" to 70.0) + fx("concat.echo", "delay" to 0.3, "decay" to 0.5)))
+                app.api.save(path)
                 if (failed) Log.e(TAG, "smoke: the export run failed: a matrix run failed")
                 else Log.i(TAG, "smoke: export finished: ${outDir.absolutePath} (${outDir.listFiles()?.size} files)")
             } catch (error: Exception) {
