@@ -21,4 +21,5 @@ let = [
   "nf = 0 - 30",
   "nr = 0.01 + (strength / 100) * 24",
 ]
-chain = "afftdn=nf={fixed(nf, 1)}:nr={fixed(nr, 2)}"
+# afftdn delays the sound by 25 ms; pad the tail, drop the head, so it stays in step with the picture
+chain = "apad=pad_dur=0.025,afftdn=nf={fixed(nf, 1)}:nr={fixed(nr, 2)},atrim=start=0.025,asetpts=PTS-STARTPTS"

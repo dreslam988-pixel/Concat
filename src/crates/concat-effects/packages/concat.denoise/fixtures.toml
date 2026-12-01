@@ -1,13 +1,13 @@
 [[case]]
 name = "default"
-chain = "afftdn=nf=-30.0:nr=8.41"
+chain = "apad=pad_dur=0.025,afftdn=nf=-30.0:nr=8.41,atrim=start=0.025,asetpts=PTS-STARTPTS"
 
 [[case]]
 name = "minimum"
 at = "min"
-chain = "afftdn=nf=-30.0:nr=0.01"
+chain = "apad=pad_dur=0.025,afftdn=nf=-30.0:nr=0.01,atrim=start=0.025,asetpts=PTS-STARTPTS"
 
 [[case]]
 name = "maximum"
 at = "max"
-chain = "afftdn=nf=-30.0:nr=24.01"
+chain = "apad=pad_dur=0.025,afftdn=nf=-30.0:nr=24.01,atrim=start=0.025,asetpts=PTS-STARTPTS"

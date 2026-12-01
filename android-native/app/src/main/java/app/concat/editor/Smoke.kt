@@ -66,6 +66,8 @@ object Smoke {
                     Triple("fx-echo", p("360p"), fx("concat.echo", "delay" to 0.3, "decay" to 0.5)),
                     Triple("fx-studio-voice", p("360p"), fx("concat.studio-voice")),
                     Triple("fx-none", p("360p"), emptyList()),
+                    Triple("fx-combo-denoise-studio", p("360p"), fx("concat.denoise", "strength" to 35.0) + fx("concat.studio-voice")),
+                    Triple("fx-combo-denoise-reverb-echo", p("360p"), fx("concat.denoise", "strength" to 35.0) + fx("concat.reverb", "amount" to 40.0, "size" to 50.0) + fx("concat.echo", "delay" to 0.3, "decay" to 0.4)),
                 )
                 Log.i(TAG, "smoke: project $path")
                 var failed = false
