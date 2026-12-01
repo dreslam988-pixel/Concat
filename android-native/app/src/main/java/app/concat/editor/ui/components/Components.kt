@@ -132,15 +132,15 @@ fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 /** A choice among a few: lime outline and text when picked. */
 @Composable
 fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier
-            .height(32.dp)
+            .height(28.dp)
             .clip(shape)
             .background(if (selected) ConcatColors.accentSoft else ConcatColors.raised)
             .border(1.dp, if (selected) ConcatColors.accent else Color.Transparent, shape)
             .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 14.dp)
+            .padding(horizontal = 10.dp)
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center,
     ) {
@@ -170,12 +170,12 @@ fun ValueSlider(
             // "a little more, a little less".
             val nudge = (range.endInclusive - range.start) / 20f
             Box(
-                Modifier.size(36.dp).clickable(role = Role.Button) {
+                Modifier.size(32.dp).clickable(role = Role.Button) {
                     onChange((value - nudge).coerceIn(range))
                     onDone()
                 },
                 contentAlignment = Alignment.Center,
-            ) { Text("−", color = ConcatColors.accent, fontSize = 22.sp) }
+            ) { Text("−", color = ConcatColors.accent, fontSize = 19.sp) }
             Slider(
                 value = value.coerceIn(range),
                 onValueChange = onChange,
@@ -192,12 +192,12 @@ fun ValueSlider(
                 modifier = Modifier.weight(1f).height(36.dp),
             )
             Box(
-                Modifier.size(36.dp).clickable(role = Role.Button) {
+                Modifier.size(32.dp).clickable(role = Role.Button) {
                     onChange((value + nudge).coerceIn(range))
                     onDone()
                 },
                 contentAlignment = Alignment.Center,
-            ) { Text("+", color = ConcatColors.accent, fontSize = 22.sp) }
+            ) { Text("+", color = ConcatColors.accent, fontSize = 19.sp) }
         }
     }
 }
@@ -226,14 +226,14 @@ fun ToolPanel(
             // Taps on the panel stay on the panel, never reaching the timeline below.
             .clickable(remember { MutableInteractionSource() }, indication = null) {},
     ) {
-        Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.width(36.dp).height(4.dp).clip(CircleShape).background(ConcatColors.lineStrong))
         }
         Row(
-            Modifier.fillMaxWidth().height(44.dp).padding(horizontal = Spacing.xs),
+            Modifier.fillMaxWidth().height(36.dp).padding(horizontal = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(ConcatIcons.Close, "Close", onClose, size = 20.dp)
+            IconAction(ConcatIcons.Close, "Close", onClose, size = 18.dp)
             Text(
                 title,
                 style = ConcatType.heading,
@@ -245,10 +245,10 @@ fun ToolPanel(
             actions()
             if (onConfirm != null) {
                 Box(
-                    Modifier.padding(end = Spacing.xs).size(34.dp).clip(CircleShape).background(ConcatColors.accent)
+                    Modifier.padding(end = Spacing.xs).size(30.dp).clip(CircleShape).background(ConcatColors.accent)
                         .clickable(role = Role.Button, onClickLabel = "Done", onClick = onConfirm),
                     contentAlignment = Alignment.Center,
-                ) { ConcatIcon(ConcatIcons.Check, tint = ConcatColors.onAccent, size = 20.dp, label = "Done") }
+                ) { ConcatIcon(ConcatIcons.Check, tint = ConcatColors.onAccent, size = 18.dp, label = "Done") }
             }
         }
         // Weighted, so a body taller than the room left scrolls (or clips)
@@ -256,10 +256,10 @@ fun ToolPanel(
         val body = Modifier.weight(1f, fill = false).fillMaxWidth().padding(padding)
         Column(
             if (scroll) body.verticalScroll(rememberScrollState()) else body,
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             content()
-            Spacer(Modifier.height(Spacing.sm))
+            Spacer(Modifier.height(Spacing.xs))
         }
     }
 }
@@ -288,12 +288,12 @@ fun ToolButton(
                 onClick = onClick,
             )
             .alpha(if (enabled) 1f else 0.35f)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 24.dp)
-        Spacer(Modifier.height(6.dp))
+        ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 22.dp)
+        Spacer(Modifier.height(4.dp))
         Text(
             label,
             style = ConcatType.caption,
