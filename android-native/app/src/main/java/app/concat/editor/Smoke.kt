@@ -8,6 +8,7 @@ import app.concat.editor.api.Commands
 import app.concat.editor.export.EXPORT_PRESETS
 import app.concat.editor.export.ExportState
 import java.io.File
+import org.json.JSONObject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -44,14 +45,47 @@ object Smoke {
                 val path = app.api.createProject(app.projectsDir.absolutePath, "smoke", 1080, 1920, 30)
                 val imported = app.api.import(path, clip.absolutePath)
                 val media = imported.media.firstOrNull { it.path == clip.absolutePath } ?: imported.media.first()
-                app.api.apply(path, Commands.addClipsInSequence(listOf(media.id), 0.0))
-                app.api.save(path)
-                app.exports.start(path, "smoke", 1080, 1920, EXPORT_PRESETS.first { it.label == "720p" }).getOrThrow()
-                when (val end = app.exports.state.first { it is ExportState.Done || it is ExportState.Failed }) {
-                    is ExportState.Done -> Log.i(TAG, "smoke: export finished: ${end.file} (${end.file.length()} bytes)")
-                    is ExportState.Failed -> Log.e(TAG, "smoke: the export run failed: ${end.message}")
-                    else -> Unit
+                val clipId = app.api.apply(path, Commands.addClipsInSequence(listOf(media.id), 0.0)).clips.first().id
+                val outDir = File(app.externalMediaDirs.firstOrNull() ?: app.cacheDir, "smoke-out").apply { deleteRecursively(); mkdirs() }
+                fun fx(id: String, vararg params: Pair<String, Double>) = listOf(
+                    JSONObject().put("id", id).put("enabled", true)
+                        .put("params", JSONObject().apply { params.forEach { put(it.first, it.second) } }),
+                )
+                val p = { label: String -> EXPORT_PRESETS.first { it.label == label } }
+                // Every size on its own, then the sound effects at 720p.
+                val runs = listOf(
+                    Triple("size-1080p", p("1080p"), emptyList<JSONObject>()),
+                    Triple("size-720p", p("720p"), emptyList()),
+                    Triple("size-540p", p("540p"), emptyList()),
+                    Triple("size-480p", p("480p"), emptyList()),
+                    Triple("size-360p", p("360p"), emptyList()),
+                    Triple("size-240p", p("240p"), emptyList()),
+                    Triple("fx-denoise35", p("360p"), fx("concat.denoise", "strength" to 35.0)),
+                    Triple("fx-denoise100", p("360p"), fx("concat.denoise", "strength" to 100.0)),
+                    Triple("fx-reverb", p("360p"), fx("concat.reverb", "amount" to 70.0, "size" to 70.0)),
+                    Triple("fx-echo", p("360p"), fx("concat.echo", "delay" to 0.3, "decay" to 0.5)),
+                    Triple("fx-studio-voice", p("360p"), fx("concat.studio-voice")),
+                    Triple("fx-none", p("360p"), emptyList()),
+                )
+                var failed = false
+                for ((name, preset, chain) in runs) {
+                    app.api.apply(path, Commands.setChain(clipId, "filters", chain))
+                    app.api.save(path)
+                    app.exports.start(path, "smoke", 1080, 1920, preset).getOrThrow()
+                    when (val end = app.exports.state.first { it is ExportState.Done || it is ExportState.Failed }) {
+                        is ExportState.Done -> {
+                            end.file.copyTo(File(outDir, "$name.mp4"), overwrite = true)
+                            Log.i(TAG, "smoke: matrix $name ok ${end.file.length()} bytes")
+                        }
+                        is ExportState.Failed -> {
+                            failed = true
+                            Log.e(TAG, "smoke: matrix $name failed: ${end.message}")
+                        }
+                        else -> Unit
+                    }
                 }
+                if (failed) Log.e(TAG, "smoke: the export run failed: a matrix run failed")
+                else Log.i(TAG, "smoke: export finished: ${outDir.absolutePath} (${outDir.listFiles()?.size} files)")
             } catch (error: Exception) {
                 Log.e(TAG, "smoke: the export run failed: ${error.message}", error)
             }
