@@ -35,12 +35,21 @@ done
 for tool in noise effects adjust sound export; do
   adb shell am force-stop "$pkg"
   adb shell am start -n "$pkg/app.concat.editor.MainActivity" --es open "$project" --es tool "$tool" >/dev/null 2>&1
-  sleep 20
+  sleep 22
   dismiss_anr
   dismiss_anr
   sleep 2
+  adb exec-out screencap -p > "$out/editor-$tool-a.png"
+  sleep 4
+  dismiss_anr
   adb exec-out screencap -p > "$out/editor-$tool.png"
   case "$tool" in
+    sound)
+      # the sheet's grid scrolls: show the row below, effect names and all
+      adb shell input swipe $((W*50/100)) $((H*80/100)) $((W*50/100)) $((H*62/100)) 400
+      sleep 2
+      adb exec-out screencap -p > "$out/editor-sound-scrolled.png"
+      ;;
     export)
       # the lower sizes sit off to one side of the row: drag it, shoot, drag again
       adb shell input swipe $((W*25/100)) $((H*81/100)) $((W*90/100)) $((H*81/100)) 400
@@ -52,4 +61,17 @@ for tool in noise effects adjust sound export; do
       ;;
   esac
 done
+# The Arabic search, typed for real: the sheet opens with «صدى» in its
+# field, and the log says how many packages the filter kept.
+adb shell am force-stop "$pkg"
+adb shell am start -n "$pkg/app.concat.editor.MainActivity" --es open "$project" --es tool sound --es search "صدى" >/dev/null 2>&1
+sleep 22
+dismiss_anr
+dismiss_anr
+sleep 2
+adb exec-out screencap -p > "$out/editor-sound-search.png"
+adb shell input swipe $((W*50/100)) $((H*80/100)) $((W*50/100)) $((H*62/100)) 400
+sleep 2
+adb exec-out screencap -p > "$out/editor-sound-search-scrolled.png"
+adb logcat -d 2>/dev/null | grep -E ' concat +: .*smoke: catalogue search' | tail -3 || true
 ls -l "$out"

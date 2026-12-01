@@ -471,7 +471,8 @@ jobs:
           script: |
             scripts/ci/smoke-android.sh --out smoke-android --wait 60 apk/Concat-*.apk
             scripts/ci/mashhad-clip.sh smoke-clip.mov
-            scripts/ci/smoke-android.sh --out smoke-android/export --no-install --export smoke-clip.mov apk/Concat-*.apk
+            scripts/ci/mashhad-clip.sh smoke-probe.mov 60
+            scripts/ci/smoke-android.sh --out smoke-android/export --no-install --wait 420 --export smoke-clip.mov --probe smoke-probe.mov apk/Concat-*.apk
             mkdir -p smoke-android/matrix
             adb pull /sdcard/Android/media/com.eslamelbarbary.mashhad/smoke-out smoke-android/matrix || true
             cp smoke-clip.mov smoke-clip.mov.clean.wav smoke-android/matrix/ || true

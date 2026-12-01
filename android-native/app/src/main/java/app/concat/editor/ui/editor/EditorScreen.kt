@@ -125,7 +125,7 @@ private class Tool(val icon: ImageVector, val label: String, val enabled: Boolea
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: String? = null) {
+fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: String? = null, startSearch: String? = null) {
     val application = LocalContext.current.applicationContext as Application
     val model: EditorViewModel = viewModel(
         key = "$path#$session",
@@ -172,9 +172,10 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     // effects-play to start playback too): select the first clip and open that
     // panel once the project has loaded.
     val clipCount = ui.view?.clips?.size ?: 0
-    LaunchedEffect(clipCount, startTool) {
+    LaunchedEffect(clipCount, startTool, startSearch) {
         val tool = startTool?.removeSuffix("-play")
         if (clipCount > 0 && tool in setOf("noise", "effects", "adjust", "export", "sound")) {
+            if (!startSearch.isNullOrBlank()) CatalogueSmoke.search = startSearch
             ui.view?.clips?.firstOrNull { it.kind != ClipKind.Transition }?.let { model.select(it.id) }
             when (tool) {
                 "noise" -> panel = Panel.Noise

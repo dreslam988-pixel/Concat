@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
         // For a run driven over adb: --es open <project folder> [--es tool captions|speech]
         val opening = intent.getStringExtra("open")
         val openingTool = intent.getStringExtra("tool")
+        val openingSearch = intent.getStringExtra("search")
         val failure = concat.engineFailure
         if (failure != null) {
             setContent { ConcatTheme { EngineFailedScreen(failure) } }
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
             ConcatTheme {
                 var open by rememberSaveable { mutableStateOf(opening) }
                 var tool by rememberSaveable { mutableStateOf(openingTool) }
+                var search by rememberSaveable { mutableStateOf(openingSearch) }
                 // A new editor each time a project opens, even the same one again.
                 var session by rememberSaveable { mutableIntStateOf(0) }
                 var settings by rememberSaveable { mutableStateOf(false) }
@@ -84,7 +86,8 @@ class MainActivity : ComponentActivity() {
                     EditorScreen(path, session, onClosed = {
                         open = null
                         tool = null
-                    }, startTool = tool)
+                        search = null
+                    }, startTool = tool, startSearch = search)
                 }
             }
             }

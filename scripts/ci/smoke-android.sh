@@ -69,6 +69,7 @@ ready=""
 install=1
 package=com.eslamelbarbary.mashhad
 export_clip=""
+probe_clip=""
 wait_given=""
 
 usage() {
@@ -84,6 +85,7 @@ while [ $# -gt 0 ]; do
     --no-install) install=0; shift ;;
     --package) package=${2:?}; shift 2 ;;
     --export) export_clip=${2:?}; shift 2 ;;
+    --probe) probe_clip=${2:?}; shift 2 ;;
     -h|--help) usage ;;
     --*) usage ;;
     *) break ;;
@@ -236,6 +238,15 @@ if [ -n "$export_clip" ]; then
     || fail "could not push $export_clip to $clip_dir"
   adb shell chmod 644 "$clip_dir/smoke-export.$ext" < /dev/null || true
   adb shell ls -l "$clip_dir/smoke-export.$ext" < /dev/null
+  # A second, longer clip for the decode-timing probe (Smoke.kt reads it
+  # as smoke-probe.*, after the export's own measurements).
+  if [ -n "$probe_clip" ]; then
+    ext=${probe_clip##*.}
+    limit 180 adb push "$probe_clip" "$clip_dir/smoke-probe.$ext" < /dev/null \
+      || fail "could not push $probe_clip to $clip_dir"
+    adb shell chmod 644 "$clip_dir/smoke-probe.$ext" < /dev/null || true
+    adb shell ls -l "$clip_dir/smoke-probe.$ext" < /dev/null
+  fi
 fi
 
 say "start $activity"

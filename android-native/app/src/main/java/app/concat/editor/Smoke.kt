@@ -129,33 +129,64 @@ object Smoke {
                 // mix: the new decode landing in the project's audio cache
                 // after the edit, which is when the preview starts to
                 // sound it. First settle on the untreated clip (a copy,
-                // near-instant), then time one reverb going on.
+                // near-instant), then time one reverb going on, and a knob
+                // turning after that - a parameter change is a new decode
+                // too, and it is the move a listener makes most.
+                suspend fun settle(cache: File) {
+                    var lastCount = -1
+                    var lastChange = SystemClock.elapsedRealtime()
+                    val settleStart = lastChange
+                    while (SystemClock.elapsedRealtime() - settleStart < 60000) {
+                        val count = cache.listFiles { f -> f.name.endsWith(".wav") }?.size ?: 0
+                        if (count != lastCount) { lastCount = count; lastChange = SystemClock.elapsedRealtime() }
+                        if (lastCount > 0 && SystemClock.elapsedRealtime() - lastChange > 1500) break
+                        delay(100)
+                    }
+                }
+                suspend fun timeChain(projectPath: String, id: String, chain: List<JSONObject>, label: String) {
+                    val cache = File(projectPath, "cache/audio")
+                    val before = cache.listFiles { f -> f.name.endsWith(".wav") }?.map { it.name }?.toSet() ?: emptySet()
+                    val t0 = SystemClock.elapsedRealtime()
+                    app.api.apply(projectPath, Commands.setChain(id, "filters", chain))
+                    app.api.engine.preview(projectPath).refresh()
+                    var landed = false
+                    while (SystemClock.elapsedRealtime() - t0 < 60000) {
+                        val now = cache.listFiles { f -> f.name.endsWith(".wav") }?.map { it.name }?.toSet() ?: emptySet()
+                        if ((now - before).isNotEmpty()) { landed = true; break }
+                        delay(50)
+                    }
+                    val took = SystemClock.elapsedRealtime() - t0
+                    if (landed) Log.i(TAG, "smoke: effect decode $took ms to the mix ($label)")
+                    else Log.e(TAG, "smoke: effect decode did not land within 60 s ($label)")
+                }
                 val preview = app.api.engine.preview(path)
                 val audioCache = File(path, "cache/audio")
                 app.api.apply(path, Commands.setChain(clipId, "filters", emptyList()))
                 preview.refresh()
-                var lastCount = -1
-                var lastChange = SystemClock.elapsedRealtime()
-                val settleStart = lastChange
-                while (SystemClock.elapsedRealtime() - settleStart < 60000) {
-                    val count = audioCache.listFiles { f -> f.name.endsWith(".wav") }?.size ?: 0
-                    if (count != lastCount) { lastCount = count; lastChange = SystemClock.elapsedRealtime() }
-                    if (lastCount > 0 && SystemClock.elapsedRealtime() - lastChange > 1500) break
-                    delay(100)
+                settle(audioCache)
+                timeChain(path, clipId, fx("concat.reverb", "amount" to 85.0, "size" to 65.0), "reverb on, 6 s clip")
+                timeChain(path, clipId, fx("concat.reverb", "amount" to 30.0, "size" to 65.0), "reverb amount 85 to 30, 6 s clip")
+                // The same two timings on a minute-long recording, when the
+                // run pushed one as smoke-probe: how the wait scales with
+                // length is the honest answer to "is it instant".
+                val long = folders.firstNotNullOfOrNull { folder ->
+                    folder.listFiles()?.firstOrNull { it.isFile && it.nameWithoutExtension == "smoke-probe" }
                 }
-                val before = audioCache.listFiles { f -> f.name.endsWith(".wav") }?.map { it.name }?.toSet() ?: emptySet()
-                val t0 = SystemClock.elapsedRealtime()
-                app.api.apply(path, Commands.setChain(clipId, "filters", fx("concat.reverb", "amount" to 85.0, "size" to 65.0)))
-                preview.refresh()
-                var landed = false
-                while (SystemClock.elapsedRealtime() - t0 < 30000) {
-                    val now = audioCache.listFiles { f -> f.name.endsWith(".wav") }?.map { it.name }?.toSet() ?: emptySet()
-                    if ((now - before).isNotEmpty()) { landed = true; break }
-                    delay(50)
+                if (long != null) {
+                    Log.i(TAG, "smoke: measuring the long clip ${long.absolutePath}")
+                    File(app.projectsDir, "smoke-probe").deleteRecursively()
+                    val longPath = app.api.createProject(app.projectsDir.absolutePath, "smoke-probe", 1080, 1920, 30)
+                    val longImported = app.api.import(longPath, long.absolutePath)
+                    val longMedia = longImported.media.firstOrNull { it.path == long.absolutePath } ?: longImported.media.first()
+                    val longClipId = app.api.apply(longPath, Commands.addClipsInSequence(listOf(longMedia.id), 0.0)).clips.first().id
+                    app.api.apply(longPath, Commands.setChain(longClipId, "filters", emptyList()))
+                    app.api.engine.preview(longPath).refresh()
+                    settle(File(longPath, "cache/audio"))
+                    timeChain(longPath, longClipId, fx("concat.reverb", "amount" to 85.0, "size" to 65.0), "reverb on, 60 s clip")
+                    timeChain(longPath, longClipId, fx("concat.reverb", "amount" to 30.0, "size" to 65.0), "reverb amount 85 to 30, 60 s clip")
+                } else {
+                    Log.i(TAG, "smoke: no smoke-probe clip; the long-clip timing did not run")
                 }
-                val took = SystemClock.elapsedRealtime() - t0
-                if (landed) Log.i(TAG, "smoke: effect decode $took ms to the mix")
-                else Log.e(TAG, "smoke: effect decode did not land within 30 s")
                 if (failed) Log.e(TAG, "smoke: the export run failed: a matrix run failed")
                 else Log.i(TAG, "smoke: export finished: ${outDir.absolutePath} (${outDir.listFiles()?.size} files)")
             } catch (error: Exception) {

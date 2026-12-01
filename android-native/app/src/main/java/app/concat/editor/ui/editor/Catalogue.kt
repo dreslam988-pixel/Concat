@@ -4,6 +4,7 @@
 package app.concat.editor.ui.editor
 
 import android.app.Application
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,7 @@ import app.concat.editor.api.AppliedEffect
 import app.concat.editor.api.Clip
 import app.concat.editor.api.ClipKind
 import app.concat.editor.api.PackageInfo
+import app.concat.editor.BuildConfig
 import app.concat.editor.api.ParamInfo
 import app.concat.editor.concat
 import app.concat.editor.ui.Palette
@@ -95,6 +97,11 @@ class CatalogueViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun find(id: String): PackageInfo? = _ui.value.packages.firstOrNull { it.id == id }
+}
+
+/** Where a smoke run hands the sheet a typed search (`--es search`), so a capture shows the filter at work. */
+object CatalogueSmoke {
+    @Volatile var search: String = ""
 }
 
 /** Which packages a sheet shows, and what it is called. */
@@ -158,7 +165,7 @@ private fun CataloguePanelBody(
     val clip = editorUi.view?.clip(editorUi.selected)
     val kinds = shelf.kinds(clip)
     var tab by remember { mutableStateOf(if (adjustFirst) 1 else 0) }
-    var query by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf(if (BuildConfig.SMOKE) CatalogueSmoke.search else "") }
     var category by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { catalogue.load() }
 
@@ -172,14 +179,19 @@ private fun CataloguePanelBody(
                     app.concat.editor.ui.components.Tr.tr(it).contains(query.trim(), ignoreCase = true)
             })
     }
+    LaunchedEffect(query, shown.size) {
+        if (BuildConfig.SMOKE && query.isNotBlank()) {
+            Log.i("concat", "smoke: catalogue search \"${query.trim()}\" shows ${shown.size} of ${offered.size}")
+        }
+    }
     val categories = offered.map { it.category }.distinct().sorted()
     // The sheet's own content scrolls inside what the timeline leaves it.
-    val room = (maxHeight - 210.dp).coerceAtLeast(120.dp)
+    val room = (maxHeight - 190.dp).coerceAtLeast(140.dp)
 
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
             .background(Palette.raised).padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SheetTitle(shelf.title)
