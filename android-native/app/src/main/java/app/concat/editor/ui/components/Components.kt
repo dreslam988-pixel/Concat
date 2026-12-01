@@ -135,12 +135,15 @@ fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: M
     val shape = RoundedCornerShape(14.dp)
     Box(
         modifier
+            // The look shrank for room; the target did not: at least 48dp
+            // wide, the row's height being what the panel can afford.
+            .widthIn(min = 48.dp)
             .height(28.dp)
             .clip(shape)
             .background(if (selected) ConcatColors.accentSoft else ConcatColors.raised)
             .border(1.dp, if (selected) ConcatColors.accent else Color.Transparent, shape)
             .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 10.dp)
+            .padding(horizontal = 12.dp)
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center,
     ) {
@@ -170,7 +173,9 @@ fun ValueSlider(
             // "a little more, a little less".
             val nudge = (range.endInclusive - range.start) / 20f
             Box(
-                Modifier.size(32.dp).clickable(role = Role.Button) {
+                // 32dp was small for a thumb; the row is 36dp, so the target
+                // takes all of it, and a wider column, without growing the panel.
+                Modifier.width(44.dp).height(36.dp).clickable(role = Role.Button) {
                     onChange((value - nudge).coerceIn(range))
                     onDone()
                 },
@@ -192,7 +197,7 @@ fun ValueSlider(
                 modifier = Modifier.weight(1f).height(36.dp),
             )
             Box(
-                Modifier.size(32.dp).clickable(role = Role.Button) {
+                Modifier.width(44.dp).height(36.dp).clickable(role = Role.Button) {
                     onChange((value + nudge).coerceIn(range))
                     onDone()
                 },
