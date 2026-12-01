@@ -624,29 +624,7 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
-          script: |
-            set -eu
-            pkg=com.eslamelbarbary.mashhad
-            adb install signed/old.apk
-            adb logcat -c || true
-            scripts/ci/mashhad-clip.sh smoke-export.mov
-            files_dir=/sdcard/Android/data/$pkg/files
-            adb shell am start -W -n $pkg/app.concat.editor.MainActivity > /dev/null 2>&1 || true
-            for i in $(seq 1 30); do
-              adb shell "[ -d $files_dir ]" < /dev/null && break || sleep 2
-            done
-            adb push smoke-export.mov $files_dir/smoke-export.mov < /dev/null
-            adb shell chmod 644 $files_dir/smoke-export.mov < /dev/null || true
-            adb shell am force-stop $pkg < /dev/null
-            adb shell am start -W -n $pkg/app.concat.editor.MainActivity > /dev/null 2>&1 || true
-            for i in $(seq 1 90); do
-              adb logcat -d < /dev/null | grep -q "smoke: export finished" && break || sleep 5
-            done
-            adb logcat -d < /dev/null | grep "smoke: export finished"
-            adb install -r signed/new.apk
-            adb shell am start -W -n $pkg/app.concat.editor.MainActivity --es update verify > /dev/null 2>&1 || true
-            for i in $(seq 1 30); do
-              adb logcat -d < /dev/null | grep -q "smoke: update check" && break || sleep 2
-            done
-            adb logcat -d < /dev/null | grep "smoke: update check"
-            adb logcat -d < /dev/null | grep -q "smoke: update check passed"
+          # One line, as every emulator step here runs its script: the
+          # action flattens inline shell and breaks loops, so the flow is a
+          # file, like the smoke steps'.
+          script: scripts/ci/mashhad-update-test.sh signed/old.apk signed/new.apk
