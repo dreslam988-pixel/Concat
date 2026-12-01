@@ -168,16 +168,22 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     var renaming by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
     var inlineEdit by remember { mutableStateOf<String?>(null) }
-    // For a run driven over adb (--es tool noise|effects|export): select the
-    // first clip and open that panel once the project has loaded.
+    // For a run driven over adb (--es tool noise|effects|export, or noise-play /
+    // effects-play to start playback too): select the first clip and open that
+    // panel once the project has loaded.
     val clipCount = ui.view?.clips?.size ?: 0
     LaunchedEffect(clipCount, startTool) {
-        if (clipCount > 0 && startTool in setOf("noise", "effects", "export")) {
+        val tool = startTool?.removeSuffix("-play")
+        if (clipCount > 0 && tool in setOf("noise", "effects", "export")) {
             ui.view?.clips?.firstOrNull { it.kind != ClipKind.Transition }?.let { model.select(it.id) }
-            when (startTool) {
+            when (tool) {
                 "noise" -> panel = Panel.Noise
                 "effects" -> catalogueShelf = Shelf.Effects
                 "export" -> exporting = true
+            }
+            if (startTool?.endsWith("-play") == true) {
+                kotlinx.coroutines.delay(1500)
+                model.togglePlay()
             }
         }
     }

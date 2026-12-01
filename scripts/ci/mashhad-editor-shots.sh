@@ -21,7 +21,9 @@ PY
 project=$(adb logcat -d 2>/dev/null | sed -n 's/.*smoke: project \(.*\)$/\1/p' | tr -d '\r' | tail -1)
 echo "project: $project" > "$out/project.txt"
 [ -n "$project" ] || exit 0
-for tool in noise effects export; do
+size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)
+W=${size%x*}; H=${size#*x}
+for tool in noise effects export noise-play effects-play; do
   adb shell am force-stop "$pkg"
   adb shell am start -n "$pkg/app.concat.editor.MainActivity" --es open "$project" --es tool "$tool" >/dev/null 2>&1
   sleep 20
@@ -29,5 +31,21 @@ for tool in noise effects export; do
   dismiss_anr
   sleep 2
   adb exec-out screencap -p > "$out/editor-$tool.png"
+  case "$tool" in
+    export)
+      # the lower sizes sit off to one side of the row: drag it, shoot, drag again
+      adb shell input swipe $((W*25/100)) $((H*81/100)) $((W*90/100)) $((H*81/100)) 400
+      sleep 2
+      adb exec-out screencap -p > "$out/editor-export-scrolled.png"
+      adb shell input swipe $((W*25/100)) $((H*81/100)) $((W*90/100)) $((H*81/100)) 400
+      sleep 2
+      adb exec-out screencap -p > "$out/editor-export-scrolled2.png"
+      ;;
+    *-play)
+      sleep 3
+      dismiss_anr
+      adb exec-out screencap -p > "$out/editor-$tool-later.png"
+      ;;
+  esac
 done
 ls -l "$out"
